@@ -3642,7 +3642,7 @@ function normTTClass(c){c=String(c||'').trim();var m=c.match(/^s{2,3}\s*(\d)$/i)
   function min(x){const a=x.split(':').map(Number);return a[0]*60+a[1]}
   function tick(){const root=document.getElementById('sclSmartTimetable');if(!root)return;const previousLive=live.key+'|'+live.day+'|'+live.id;const now=new Date(),pad=n=>String(n).padStart(2,'0');root.querySelector('#clock').textContent=pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());root.querySelector('#dateLine').textContent=now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});const day=DOW[now.getDay()],status=root.querySelector('#statusPill');if(!day){status.textContent='No school today';status.classList.remove('live');live={key:null,day:null,id:null};if(previousLive!=='null|null|null')renderAll();return}const key=day==='fri'?'FRI':'A',ps=SCHEDULES[key],m=now.getHours()*60+now.getMinutes()+now.getSeconds()/60,active=ps.find(p=>m>=min(p[2])&&m<min(p[3]));if(active){const [id,type,,end,label]=active;live={key,day,id};const name=type==='teach'?'Period '+(ps.filter(p=>p[1]==='teach').findIndex(p=>p[0]===id)+1):(label||type);status.innerHTML='Now: <strong>'+name+'</strong> <span class="sub">until '+end+'</span>';status.classList.add('live')}else{live={key:null,day:null,id:null};status.textContent='Outside scheduled hours';status.classList.remove('live')}const curId=active?active[0]:null;if(active&&notifyOn&&window.sclRolePolicy?.canReceiveTimetableAlerts?.()){const endMin=min(active[3]);const nowSec=now.getHours()*3600+now.getMinutes()*60+now.getSeconds();const endSec=endMin*60;if(endSec-nowSec===120&&warned!==curId){warned=curId;if('Notification'in window&&Notification.permission==='granted'){try{new Notification('TPMC Timetable Alert',{body:(active[4]||'Current period')+' ends at '+active[3]+'.',tag:'scl-timetable-end'})}catch(e){}}}}if(curId!==lastId&&curId!==null&&lastId!==null&&notifyOn&&window.sclRolePolicy?.canReceiveTimetableAlerts?.()){const nm=active?(active[1]==='teach'?'Period '+(ps.filter(p=>p[1]==='teach').findIndex(p=>p[0]===curId)+1):(active[4]||active[1])):'a free period';if('Notification'in window&&Notification.permission==='granted'){try{new Notification('TPMC Timetable — Now Starting',{body:nm+(active?.[3]?' • until '+active[3]:''),tag:'scl-timetable-start'})}catch(e){}}}lastId=curId;const nextLive=live.key+'|'+live.day+'|'+live.id;if(nextLive!==previousLive)renderAll()}
   window.__sclSmartTimetableShell=shell;window.addEventListener('storage',e=>{if(e.key==='sclWorkerRecords'||e.key==='smart-tt-v2'){if(document.getElementById('sclSmartTimetable'))renderAll()}});window.addEventListener('scl:timetable-live-update',()=>{if(document.getElementById('sclSmartTimetable'))renderAll()});
-  window.sclSuiteTab=function(tab){const b=document.getElementById('sclSuiteBody');if(!b)return;const modal=document.getElementById('sclSuiteModal');document.querySelectorAll('.scl-suite-tabs button').forEach(x=>x.classList.remove('active'));document.getElementById('sclTab-'+tab)?.classList.add('active');if(tab==='timetable'){modal?.classList.add('scl-timetable-only-mode');const h=modal?.querySelector('.mh h3');if(h)h.textContent='SCHOOL TIMETABLE';shell();return}modal?.classList.remove('scl-timetable-only-mode');const h=modal?.querySelector('.mh h3');if(h)h.textContent='TPMC STAFF & SCHOOL MANAGEMENT PORTAL';document.querySelectorAll('.scl-suite-tabs').forEach(x=>x.classList.remove('scl-timetable-only-tabs-hidden'));if(tab==='attendance'&&typeof renderStudentAttendance==='function'){renderStudentAttendance();return}const routes={cbt:()=>toast('CBT & Online Tests workspace is ready for question/test management.'),assignments:()=>toast('Assignments & Assessment workspace is ready.'),lessons:()=>toast('Lesson Notes / Plans workspace is ready.'),promotion:()=>{closeM('sclSuiteModal');document.querySelector('[onclick*="promotion"]')?.click()},bulk:()=>toast('Bulk Data / Excel workspace is ready.'),engagement:()=>{closeM('sclSuiteModal');if(typeof openCollaboration==='function')openCollaboration()}};if(routes[tab])routes[tab]();else b.innerHTML='<div class="paybox"><b>'+String(tab).toUpperCase()+'</b><p>Use the TPMC shortcut panel or management portal buttons above to open this module.</p></div>'};
+  window.sclSuiteTab=function(tab){const b=document.getElementById('sclSuiteBody');if(!b)return;const modal=document.getElementById('sclSuiteModal');document.querySelectorAll('.scl-suite-tabs button').forEach(x=>x.classList.remove('active'));document.getElementById('sclTab-'+tab)?.classList.add('active');if(tab==='timetable'){modal?.classList.add('scl-timetable-only-mode');const h=modal?.querySelector('.mh h3');if(h)h.textContent='SCHOOL TIMETABLE';shell();return}modal?.classList.remove('scl-timetable-only-mode');const h=modal?.querySelector('.mh h3');if(h)h.textContent='TPMC STAFF & SCHOOL MANAGEMENT PORTAL';document.querySelectorAll('.scl-suite-tabs').forEach(x=>x.classList.remove('scl-timetable-only-tabs-hidden'));if(tab==='attendance'&&typeof renderStudentAttendance==='function'){renderStudentAttendance();return}const routes={cbt:()=>{if(typeof window.openTPMCQuestionStudio==='function')window.openTPMCQuestionStudio();else toast('Question Studio is loading. Please try again.')},assignments:()=>toast('Assignments & Assessment workspace is ready.'),lessons:()=>toast('Lesson Notes / Plans workspace is ready.'),promotion:()=>{closeM('sclSuiteModal');document.querySelector('[onclick*="promotion"]')?.click()},bulk:()=>toast('Bulk Data / Excel workspace is ready.'),engagement:()=>{closeM('sclSuiteModal');if(typeof openCollaboration==='function')openCollaboration()}};if(routes[tab])routes[tab]();else b.innerHTML='<div class="paybox"><b>'+String(tab).toUpperCase()+'</b><p>Use the TPMC shortcut panel or management portal buttons above to open this module.</p></div>'};
 })();
 </script>
 
@@ -11398,26 +11398,43 @@ var t=setInterval(function(){var c=window.sclSupabase;if(!c||!c.auth||!c.auth.on
 </script>
 
 <script id="scl-google-oauth-click-repair">
+/* Canonical TPMC Google OAuth handler. Keep the portal open while the external
+   Supabase/Google flow runs in a separate tab; never replace the school UI with
+   a raw upstream gateway error page. */
 (function(){'use strict';
- if(window.__sclGoogleClickRepair)return;window.__sclGoogleClickRepair=true;
- var busy=false;
+ if(window.__sclGoogleClickRepairV2)return;window.__sclGoogleClickRepairV2=true;
+ var busy=false,watch=null;
  function status(msg){var f=document.getElementById('gateFooter');if(f)f.textContent=msg;var b=document.getElementById('sclLoginStatus');if(b){b.classList.remove('hidden');b.classList.add('statusbox');b.textContent=msg}}
  function redirect(){try{if(typeof window.sclOAuthRedirect==='function'){var u=window.sclOAuthRedirect();if(u&&/^https?:\/\//i.test(u))return u}}catch(_){}if(/^https?:$/.test(location.protocol))return location.origin+location.pathname;return location.href.split('#')[0]}
+ function finish(){if(watch){clearInterval(watch);watch=null}busy=false}
  async function start(){
-  if(busy)return;busy=true;var c=window.sclSupabase;
-  if(!c||!c.auth||typeof c.auth.signInWithOAuth!=='function'){busy=false;status('Google sign-in could not initialize. Check your internet connection, then reload the school website.');return}
-  status('Connecting securely to Google…');window.__sclGateEntryRequested=true;
+  if(busy)return;
+  var c=window.sclSupabase;
+  if(!c||!c.auth||typeof c.auth.signInWithOAuth!=='function'){status('Google sign-in is unavailable because the TPMC authentication service has not loaded. Reload the school website and try again.');return}
+  /* Open synchronously from the tap so mobile browsers do not block the auth tab. */
+  var authTab=null;try{authTab=window.open('about:blank','tpmcGoogleAuthentication')}catch(_){}
+  if(!authTab){status('Your browser blocked the sign-in tab. Allow pop-ups for multipu.github.io and tap Continue with Google again.');return}
+  busy=true;status('Connecting to TPMC secure sign-in…');window.__sclGateEntryRequested=true;
   try{localStorage.setItem('sclAccountSyncPending','google')}catch(_){}
   try{
    var dest=redirect();
-   var result=await c.auth.signInWithOAuth({provider:'google',options:{redirectTo:dest,queryParams:{prompt:'select_account'}}});
+   var result=await c.auth.signInWithOAuth({provider:'google',options:{redirectTo:dest,queryParams:{prompt:'select_account'},skipBrowserRedirect:true}});
    if(result&&result.error)throw result.error;
-   setTimeout(function(){if(document.visibilityState==='visible'&&!location.href.includes('accounts.google.com')){status('Google sign-in did not redirect. Please check that Google is enabled in Supabase Auth and that this website URL is listed under allowed redirect URLs.');busy=false}},1800);
-  }catch(e){busy=false;window.__sclGateEntryRequested=false;status((e&&e.message)||'Google sign-in could not start. Please try again.')}
+   var authUrl=result&&result.data&&result.data.url;
+   if(!authUrl)throw new Error('The authentication service did not return a Google sign-in address.');
+   authTab.location.replace(authUrl);
+   status('Google sign-in opened in a separate tab. Complete the Google steps there; TPMC will remain open here.');
+   var started=Date.now();
+   watch=setInterval(async function(){
+    if(Date.now()-started>120000){finish();status('Sign-in has not completed. If the other tab shows a Cloudflare 526 certificate error, the Supabase authentication service needs provider-side repair. Please close that tab and try again later.');return}
+    try{var sr=await c.auth.getSession();if(sr&&sr.data&&sr.data.session){finish();window.__sclGateEntryRequested=true;status('Google sign-in successful. Opening TPMC…');try{authTab.close()}catch(_){}setTimeout(function(){if(typeof window.sclOpenModernProfile==='function')window.sclOpenModernProfile();else{var gate=document.getElementById('sclAccessGate');if(gate)gate.hidden=true}},250);return}}catch(_){}
+    try{if(authTab.closed){finish();status('The Google sign-in tab was closed before authentication completed. No TPMC session was created. Please try again.')}}catch(_){}
+   },900);
+  }catch(e){try{authTab.close()}catch(_){}finish();window.__sclGateEntryRequested=false;status((e&&e.message)||'Google sign-in could not start. Please try again.')}
  }
  window.sclStartGoogleOAuth=start;
  document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-access-action="login"]'):null;if(!b)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();start()},true);
- window.addEventListener('pageshow',function(){busy=false});
+ window.addEventListener('pageshow',finish);
 })();
 </script>
 
@@ -13816,18 +13833,360 @@ html body #sclThemeToggle.scl-theme-spinning {animation:sclThemeCoinSpinLeft .72
 
 <script id="tpmc-complete-academics-v1">
 (function(){
+ 'use strict';
+ const D=document,W=window;
  const SECONDARY=['JSS 1','JSS 2','JSS 3','SSS 1','SSS 2','SSS 3'];
- window.sclChooseVocational=function(){selectedClass='Vocational / Practical Training';const el=document.getElementById('selected');if(el)el.value=selectedClass;closeM('picker');if(pickerMode==='fees'){if(typeof toast==='function')toast('Vocational / Practical Training fees need a separate approved fee schedule.');return;}openM('reg');const note=document.querySelector('#reg .scl-reg-kicker');if(note)note.textContent='Vocational / Practical Training registration';};
- window.sclPrimaryPlaceholder=function(){closeM('picker');if(typeof toast==='function')toast('Primary Section website link has not yet been supplied. This button is reserved for the future external website.');};
- function addStyle(){if(document.getElementById('tpmc-academic-style'))return;const st=document.createElement('style');st.id='tpmc-academic-style';st.textContent='#tpmcResultModal .card{width:min(1100px,96vw);max-height:92vh;overflow:auto}#tpmcResultModal input,#tpmcResultModal select,#tpmcResultModal textarea{max-width:100%}.tpmc-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tpmc-result-grid label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}.tpmc-result-grid input,.tpmc-result-grid select{width:100%;padding:10px;border:1px solid #c8c0b9;border-radius:8px}.tpmc-result-table{width:100%;border-collapse:collapse;margin:12px 0}.tpmc-result-table th,.tpmc-result-table td{padding:8px;border:1px solid #ded6cf;text-align:left}.tpmc-result-table input{width:76px;padding:7px}.tpmc-result-note{padding:10px;border-radius:8px;background:#f6f0e6;margin:10px 0;color:#31231b}@media(max-width:700px){.tpmc-result-grid{grid-template-columns:1fr}.tpmc-result-table{font-size:12px}.tpmc-result-table input{width:58px}}';document.head.appendChild(st)}
- function createModal(){if(document.getElementById('tpmcResultModal'))return;const m=document.createElement('div');m.id='tpmcResultModal';m.className='modal';m.setAttribute('aria-hidden','true');m.innerHTML='<div class="card"><div class="mh"><div><h3>Upload Class Results</h3><small>Enter or scan a result sheet, verify every mark, then submit.</small></div><button type="button" id="tpmcResultClose">✕</button></div><div class="tpmc-result-note">Only structured marks are saved to the database. The selected scan is processed in this session and is not uploaded or retained by this form. OCR is not assumed to be accurate; verify every value before submitting.</div><div class="tpmc-result-grid"><div><label for="tpmcRClass">Class</label><select id="tpmcRClass">'+SECONDARY.map(c=>'<option>'+c+'</option>').join('')+'</select></div><div><label for="tpmcRSubject">Subject</label><select id="tpmcRSubject"><option>English Studies</option><option>Mathematics</option><option>Basic Science</option><option>Basic Technology</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option>Economics</option><option>Government</option><option>Literature in English</option><option>Commerce</option><option>Accounting</option><option>Computer Studies</option><option>Agricultural Science</option><option>Civic Education</option><option>Further Mathematics</option><option>Technical Drawing</option></select></div><div><label for="tpmcRTerm">Term</label><select id="tpmcRTerm"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div><div><label for="tpmcRSession">Academic session</label><input id="tpmcRSession" placeholder="2026/2027" value="2026/2027"></div><div><label for="tpmcRType">Assessment</label><select id="tpmcRType"><option>Continuous Assessment</option><option>Examination</option></select></div><div><label for="tpmcRScan">Scan result sheet (optional)</label><input id="tpmcRScan" type="file" accept="image/*,.pdf"></div></div><p><button type="button" class="btn outline" id="tpmcLoadRoster">Load class students</button> <button type="button" class="btn outline" id="tpmcParseScan">Read scan (experimental)</button></p><div id="tpmcScanPreview"></div><div id="tpmcResultRows"><p>Select class and load students to begin.</p></div><p><button type="button" class="btn gold" id="tpmcSubmitResults">Verify and submit marks</button></p><div id="tpmcResultStatus" role="status"></div></div>';document.body.appendChild(m);m.querySelector('#tpmcResultClose').onclick=()=>closeM('tpmcResultModal');m.querySelector('#tpmcLoadRoster').onclick=loadRoster;m.querySelector('#tpmcParseScan').onclick=parseScan;m.querySelector('#tpmcSubmitResults').onclick=submitResults;m.querySelector('#tpmcRClass').onchange=()=>{document.getElementById('tpmcResultRows').innerHTML='<p>Class changed. Load its students again.</p>'};}
- function status(msg,bad){const e=document.getElementById('tpmcResultStatus');if(e){e.textContent=msg;e.style.color=bad?'#a00020':'#176b36';}}
- function openResults(){addStyle();createModal();openM('tpmcResultModal');document.getElementById('tpmcResultStatus').textContent='';}
- async function loadRoster(){const cls=document.getElementById('tpmcRClass').value,box=document.getElementById('tpmcResultRows');box.innerHTML='Loading registered students…';try{const client=window.sclSupabase;if(!client)throw new Error('Supabase client is not initialized.');const q=await client.from('students').select('id,student_id,admission_number,full_name,child_name,surname,first_name,class_name,class_level,status').limit(2000);if(q.error)throw q.error;const rows=(q.data||[]).filter(s=>(s.class_name||s.class_level||'').toLowerCase().replace(/\s+/g,' ' )===cls.toLowerCase() && (!s.status||s.status==='active'||s.status==='approved'));if(!rows.length){box.innerHTML='<p>No matching enrolled students found in the database for '+cls+'. Check that the class is assigned correctly.</p>';return;}box.innerHTML='<div style="overflow:auto"><table class="tpmc-result-table"><thead><tr><th>#</th><th>Student</th><th>Admission no.</th><th>CA (0–40)</th><th>Exam (0–60)</th></tr></thead><tbody>'+rows.map((s,i)=>{const name=s.full_name||s.child_name||[s.surname,s.first_name].filter(Boolean).join(' ');return '<tr data-student-id="'+(s.student_id||s.id)+'" data-student-name="'+String(name).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" data-admission="'+String(s.admission_number||'').replace(/"/g,'&quot;')+'"><td>'+(i+1)+'</td><td>'+String(name).replace(/</g,'&lt;')+'</td><td>'+String(s.admission_number||'—').replace(/</g,'&lt;')+'</td><td><input aria-label="CA score for '+String(name).replace(/"/g,'')+'" class="tpmc-ca" type="number" min="0" max="40" step="0.5" value="0"></td><td><input aria-label="Exam score for '+String(name).replace(/"/g,'')+'" class="tpmc-exam" type="number" min="0" max="60" step="0.5" value="0"></td></tr>'}).join('')+'</tbody></table></div><p>'+rows.length+' students loaded. CA is capped at 40 and exam at 60; total is calculated by the database.</p>';status('Roster loaded. Review every student and score before submission.',false);}catch(e){box.innerHTML='';status('Could not load roster: '+(e.message||e),true);}}
- async function parseScan(){const f=document.getElementById('tpmcRScan').files[0],box=document.getElementById('tpmcScanPreview');if(!f){status('Choose a scan first.',true);return;}if(f.type==='application/pdf'){box.textContent='PDF scan selected. This page does not include a trusted PDF OCR engine; enter the marks manually after reading the document.';return;}if(!/^image\//.test(f.type)){status('Choose an image or PDF file.',true);return;}const url=URL.createObjectURL(f);box.innerHTML='<p>Scan preview for manual verification (not uploaded):</p><img alt="Selected result sheet preview" style="max-width:100%;max-height:360px;object-fit:contain" src="'+url+'"><p>Automatic OCR is not bundled with this static website, so no marks have been guessed from the image. Read the sheet and enter each mark in the table, then verify before submitting.</p>';status('Image preview ready. Manual transcription is required in this version.',false);}
- async function submitResults(){const client=window.sclSupabase,cls=document.getElementById('tpmcRClass').value,subject=document.getElementById('tpmcRSubject').value,term=document.getElementById('tpmcRTerm').value,session=document.getElementById('tpmcRSession').value.trim(),type=document.getElementById('tpmcRType').value,rows=[...document.querySelectorAll('#tpmcResultRows tbody tr')];if(!client){status('Database connection is unavailable. Nothing was submitted.',true);return;}if(!rows.length){status('Load the class roster first.',true);return;}if(!session){status('Enter the academic session.',true);return;}const auth=await client.auth.getUser();if(auth.error||!auth.data?.user){status('Sign in with your authorized staff account before submitting results.',true);return;}const data=[];for(const tr of rows){const ca=Number(tr.querySelector('.tpmc-ca').value),exam=Number(tr.querySelector('.tpmc-exam').value);if(!Number.isFinite(ca)||ca<0||ca>40||!Number.isFinite(exam)||exam<0||exam>60){status('Invalid mark for '+tr.dataset.studentName+'. Correct it before submitting.',true);return;}data.push({student_id:tr.dataset.studentId,student_name:tr.dataset.studentName,admission_number:tr.dataset.admission||null,class_name:cls,subject,academic_session:session,term,assessment_type:type,ca_score:ca,exam_score:exam,teacher_id:auth.data.user.id,teacher_email:auth.data.user.email,status:'submitted',source_method:'manual'});}if(!confirm('Submit '+data.length+' student results for '+cls+' — '+subject+' — '+term+' '+session+'? Confirm you have checked the student names and every mark.'))return;const q=await client.from('student_results').upsert(data,{onConflict:'student_id,class_name,subject,academic_session,term,assessment_type'});if(q.error){status('Submission failed; no success is claimed. '+q.error.message,true);return;}status('Submitted '+data.length+' result rows to the database. They are marked submitted for school review.',false);}
- const oldRender=window.renderStudentAttendance;window.renderStudentAttendance=function(){if(oldRender)oldRender();const b=document.getElementById('sclSuiteBody');if(!b||b.querySelector('#tpmcUploadResultsBtn'))return;const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:12px 0';bar.innerHTML='<button id="tpmcUploadResultsBtn" type="button" class="scl300-cta">📄 Upload class results</button>';b.prepend(bar);bar.querySelector('button').onclick=openResults;};
- document.addEventListener('DOMContentLoaded',()=>{addStyle();});
+ const JSS_SUBJECTS=[
+  'English Studies','Mathematics','Nigerian Languages (Hausa / Igbo / Yoruba)','Intermediate Science',
+  'Physical & Health Education (PHE)','Digital Technologies','Religious Studies (CRS / Islamic Studies)',
+  'Nigerian History','Social and Citizenship Studies','Cultural & Creative Arts (CCA)','Business Studies',
+  'Trade Subject (specify approved trade)','French (optional)','Arabic Language (optional)'
+ ];
+ const SSS_SUBJECTS=[
+  'English Language','General Mathematics','Citizenship and Heritage Studies','Digital Technologies',
+  'Trade Subject (specify approved trade)','Biology','Chemistry','Physics','Agriculture','Further Mathematics',
+  'Geography / Technical Drawing','Physical Education / Health Education',
+  'Foods & Nutrition / Home Management / Catering Craft','Literature in English',
+  'Government / Nigerian History','Religious Studies (CRS / Islamic Studies)',
+  'Nigerian Language (Hausa / Igbo / Yoruba)','Foreign Language (French / Arabic) / Visual Arts / Music',
+  'Economics','Accounting','Commerce / Marketing'
+ ];
+ const JSS_TRADES=['Solar PV Installation & Maintenance','Fashion Design & Garment Making','Livestock Farming','Beauty & Cosmetology','Computer Hardware & GSM Repairs','Horticulture & Crop Production'];
+ const SSS_TRADES=JSS_TRADES.slice();
+ const GRADE_SCALE=[[80,'A','Excellent'],[70,'B','Very Good'],[60,'C','Good'],[50,'D','Fair'],[40,'E','Pass'],[0,'F','Fail']];
+ const CREST='data:image/jpeg;base64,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';
+ const $=id=>D.getElementById(id);
+ const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const val=(...xs)=>xs.find(x=>x!==undefined&&x!==null&&String(x).trim()!=='')||'';
+ const gradeOf=n=>GRADE_SCALE.find(g=>Number(n)>=g[0])||GRADE_SCALE[GRADE_SCALE.length-1];
+ const clsType=c=>/^SSS/i.test(c)?'SSS':'JSS';
+ const classOptions=()=>SECONDARY.map(c=>'<option>'+c+'</option>').join('');
+ function termDefault(){try{return typeof currentTerm==='function'?currentTerm():'First Term'}catch(_){return'First Term'}}
+ function sessionDefault(){try{return typeof sessionLabel==='function'?sessionLabel():'2026/2027'}catch(_){return'2026/2027'}}
+ function addStyle(){
+  if($('tpmc-academic-style'))return;
+  const st=D.createElement('style');st.id='tpmc-academic-style';
+  st.textContent=`
+   #tpmcResultModal .card,#tpmcReportModal .card{width:min(1120px,96vw);max-height:94vh;overflow:auto}
+   #tpmcResultModal input,#tpmcResultModal select,#tpmcReportModal input,#tpmcReportModal select,#tpmcReportModal textarea{max-width:100%;box-sizing:border-box}
+   .tpmc-result-grid,.tpmc-report-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+   .tpmc-result-grid label,.tpmc-report-grid label{display:block;font-size:13px;font-weight:750;margin:0 0 5px}
+   .tpmc-result-grid input,.tpmc-result-grid select,.tpmc-report-grid input,.tpmc-report-grid select,.tpmc-report-grid textarea{width:100%;padding:10px;border:1px solid #c8c0b9;border-radius:9px;background:#fff;color:#241b1b;min-height:42px}
+   .tpmc-report-grid textarea{min-height:70px;resize:vertical}
+   .tpmc-result-table{width:100%;border-collapse:collapse;margin:12px 0;min-width:650px}
+   .tpmc-result-table th,.tpmc-result-table td{padding:8px;border:1px solid #ded6cf;text-align:left}
+   .tpmc-result-table input{width:76px;padding:7px;border:1px solid #bbb;border-radius:6px}
+   .tpmc-result-note{padding:12px;border-radius:10px;background:#f6f0e6;margin:10px 0;color:#31231b;line-height:1.5}
+   .tpmc-report-section{padding:14px;border:1px solid #e5d9d3;border-radius:14px;margin:12px 0;background:rgba(255,255,255,.72)}
+   .tpmc-report-section h4{margin:0 0 10px;color:#6b1023}
+   .tpmc-report-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+   .tpmc-report-actions button{min-height:42px}
+   .tpmc-report-help{font-size:12px;color:#665b58;line-height:1.45}
+   @media(max-width:760px){.tpmc-result-grid,.tpmc-report-grid{grid-template-columns:1fr 1fr}.tpmc-result-table{font-size:12px}.tpmc-result-table input{width:60px}}
+   @media(max-width:480px){.tpmc-result-grid,.tpmc-report-grid{grid-template-columns:1fr}}
+   @media(prefers-reduced-motion:reduce){#tpmcResultModal *,#tpmcReportModal *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+   .tpmc-offscreen,.tpmc-offscreen *,.tpmc-offscreen::before,.tpmc-offscreen::after{animation-play-state:paused!important}
+   html.tpmc-lite *,html.tpmc-lite *::before,html.tpmc-lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  `;
+  D.head.appendChild(st);
+ }
+ window.sclChooseVocational=function(){try{selectedClass='Vocational / Practical Training';const el=$('selected');if(el)el.value=selectedClass;closeM('picker');if(typeof toast==='function')toast('Vocational / Practical Training fees need a separate approved fee schedule.');}catch(_){toastSafe('Choose vocational training from the class picker.')}};
+ window.sclPrimaryPlaceholder=function(){try{closeM('picker')}catch(_){}toastSafe('The Primary Section website link has not yet been supplied.')};
+ function toastSafe(m){try{(W.toast||function(x){alert(x)})(m)}catch(_){}}
+ function initSmoothness(){
+  const low=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;
+  if(low)D.documentElement.classList.add('tpmc-lite');
+  if(!('IntersectionObserver' in W)||!D.getAnimations)return;
+  let io=null,seen=new WeakSet(),timer=0;
+  function scan(){
+   if(!io)io=new IntersectionObserver(entries=>entries.forEach(e=>e.target.classList.toggle('tpmc-offscreen',!e.isIntersecting)),{rootMargin:'100px'});
+   D.getAnimations().forEach(a=>{const el=a.effect&&a.effect.target;if(!el||seen.has(el))return;try{if(a.effect.getComputedTiming().iterations===Infinity){seen.add(el);io.observe(el)}}catch(_){}});
+  }
+  function later(){clearTimeout(timer);timer=setTimeout(scan,500)}
+  if(D.readyState==='complete')setTimeout(scan,500);else W.addEventListener('load',()=>setTimeout(scan,500),{once:true});
+  D.addEventListener('click',later,true);
+ }
+ function makeModal(id,html){
+  let m=$(id);if(m)return m;
+  m=D.createElement('div');m.id=id;m.className='modal';m.setAttribute('aria-hidden','true');m.innerHTML=html;D.body.appendChild(m);return m;
+ }
+ function resultModal(){
+  const m=makeModal('tpmcResultModal',`
+   <div class="card"><div class="mh"><div><h3>Upload Class Results</h3><small>Enter, verify and submit student assessment marks.</small></div><button type="button" id="tpmcResultClose" aria-label="Close">✕</button></div>
+   <div class="tpmc-result-note">CA is out of 40 and the examination is out of 60. The scan preview is for manual reference only: this static site does not guess marks from an image or PDF. Verify every mark before submission.</div>
+   <div class="tpmc-result-grid">
+    <div><label for="tpmcRClass">Class</label><select id="tpmcRClass">${classOptions()}</select></div>
+    <div><label for="tpmcRSubject">Subject</label><select id="tpmcRSubject"></select></div>
+    <div><label for="tpmcRTerm">Term</label><select id="tpmcRTerm"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div>
+    <div><label for="tpmcRSession">Academic session</label><input id="tpmcRSession" maxlength="9" placeholder="2026/2027" value="${esc(sessionDefault())}"></div>
+    <div><label for="tpmcRType">Assessment record</label><select id="tpmcRType"><option>Continuous Assessment</option><option>Examination</option></select></div>
+    <div><label for="tpmcRScan">Result sheet scan (optional)</label><input id="tpmcRScan" type="file" accept="image/*,.pdf"></div>
+   </div>
+   <div class="tpmc-report-actions"><button type="button" class="btn outline" id="tpmcLoadRoster">Load class students</button><button type="button" class="btn outline" id="tpmcParseScan">Preview scan</button></div>
+   <div id="tpmcScanPreview"></div><div id="tpmcResultRows"><p>Select a class and load its roster.</p></div>
+   <div class="tpmc-report-actions"><button type="button" class="btn gold" id="tpmcSubmitResults">Verify and submit marks</button></div><div id="tpmcResultStatus" role="status" aria-live="polite"></div></div>`);
+  if(!m.dataset.wired){
+   m.dataset.wired='1';$('tpmcResultClose').onclick=()=>closeM('tpmcResultModal');
+   $('tpmcLoadRoster').onclick=loadRoster;$('tpmcParseScan').onclick=parseScan;$('tpmcSubmitResults').onclick=submitResults;
+   $('tpmcRClass').onchange=()=>{setSubjectOptions();$('tpmcResultRows').innerHTML='<p>Class changed. Load its students again.</p>'};
+   $('tpmcRTerm').value=termDefault();
+  }
+  setSubjectOptions();return m;
+ }
+ function setSubjectOptions(){
+  const c=$('tpmcRClass'),s=$('tpmcRSubject');if(!c||!s)return;
+  const list=clsType(c.value)==='SSS'?SSS_SUBJECTS:JSS_SUBJECTS;
+  const previous=s.value;s.innerHTML=list.map(x=>'<option>'+esc(x)+'</option>').join('');
+  if(list.includes(previous))s.value=previous;
+ }
+ function status(msg,bad){const e=$('tpmcResultStatus');if(e){e.textContent=msg;e.style.color=bad?'#a00020':'#176b36'}}
+ function openResults(){addStyle();resultModal();openM('tpmcResultModal');status('','')}
+ W.tpmcOpenResultUpload=openResults;
+ let rosterCache=[];
+ async function fetchRoster(cls){
+  const client=W.sclSupabase;if(!client)throw new Error('TPMC database connection is not initialized.');
+  const q=await client.from('students').select('*').limit(2000);if(q.error)throw q.error;
+  return(q.data||[]).filter(s=>String(val(s.class_name,s.class_level,s.class)).toLowerCase().replace(/\s+/g,' ' )===cls.toLowerCase()&&(!s.status||['active','approved','enrolled'].includes(String(s.status).toLowerCase())));
+ }
+ async function loadRoster(){
+  const cls=$('tpmcRClass').value,box=$('tpmcResultRows');box.innerHTML='<p>Loading enrolled students…</p>';
+  try{
+   rosterCache=await fetchRoster(cls);
+   if(!rosterCache.length){box.innerHTML='<p>No active students were found for '+esc(cls)+'. Check the class assignment in the student record.</p>';return}
+   box.innerHTML='<div style="overflow:auto"><table class="tpmc-result-table"><thead><tr><th>#</th><th>Student</th><th>Admission no.</th><th>CA (0–40)</th><th>Exam (0–60)</th></tr></thead><tbody>'+
+    rosterCache.map((s,i)=>{const name=val(s.full_name,s.child_name,[s.surname,s.first_name,s.middle_name].filter(Boolean).join(' '),'Student');const sid=val(s.student_id,s.id);return '<tr data-student-id="'+esc(sid)+'" data-student-name="'+esc(name)+'" data-admission="'+esc(val(s.admission_number,s.admission_no))+'"><td>'+(i+1)+'</td><td>'+esc(name)+'</td><td>'+esc(val(s.admission_number,s.admission_no,'—'))+'</td><td><input aria-label="CA score for '+esc(name)+'" class="tpmc-ca" type="number" min="0" max="40" step="0.5" value="0"></td><td><input aria-label="Exam score for '+esc(name)+'" class="tpmc-exam" type="number" min="0" max="60" step="0.5" value="0"></td></tr>'}).join('')+'</tbody></table></div><p>'+rosterCache.length+' students loaded. CA maximum: 40. Examination maximum: 60.</p>';
+   status('Roster loaded. Review each name and mark before submitting.',false);
+  }catch(e){box.innerHTML='';status('Could not load the class roster: '+(e.message||e),true)}
+ }
+ async function parseScan(){
+  const f=$('tpmcRScan').files[0],box=$('tpmcScanPreview');if(!f){status('Choose an image or PDF first.',true);return}
+  if(f.type==='application/pdf'){box.textContent='PDF selected. Read the document and enter marks manually; no OCR is performed.';return}
+  if(!/^image\//.test(f.type)){status('Choose an image or PDF file.',true);return}
+  const url=URL.createObjectURL(f);box.innerHTML='<p>Scan preview (not uploaded or retained by this form):</p><img alt="Selected result sheet preview" style="max-width:100%;max-height:360px;object-fit:contain;border-radius:10px" src="'+url+'"><p>Enter marks manually after checking the scan. No marks are inferred from the image.</p>';status('Image preview ready. Manual mark entry is required.',false);
+ }
+ async function submitResults(){
+  const client=W.sclSupabase,cls=$('tpmcRClass').value,subject=$('tpmcRSubject').value,term=$('tpmcRTerm').value,session=$('tpmcRSession').value.trim(),type=$('tpmcRType').value,rows=[...D.querySelectorAll('#tpmcResultRows tbody tr')];
+  if(!client){status('Database connection is unavailable. Nothing was submitted.',true);return}
+  if(!rows.length){status('Load the class roster first.',true);return}
+  if(!/^\d{4}\/\d{4}$/.test(session)){status('Enter the academic session in YYYY/YYYY format.',true);return}
+  const auth=await client.auth.getUser();if(auth.error||!auth.data?.user){status('Sign in with your authorized staff account before submitting results.',true);return}
+  const data=[];
+  for(const tr of rows){
+   const ca=Number(tr.querySelector('.tpmc-ca').value),exam=Number(tr.querySelector('.tpmc-exam').value);
+   if(!Number.isFinite(ca)||ca<0||ca>40||!Number.isFinite(exam)||exam<0||exam>60){status('Invalid mark for '+tr.dataset.studentName+'. CA must be 0–40 and exam 0–60.',true);return}
+   data.push({student_id:tr.dataset.studentId,student_name:tr.dataset.studentName,admission_number:tr.dataset.admission||null,class_name:cls,subject,academic_session:session,term,assessment_type:type,ca_score:ca,exam_score:exam,teacher_id:auth.data.user.id,teacher_email:auth.data.user.email,status:'submitted',source_method:'manual'});
+  }
+  if(!confirm('Submit '+data.length+' student records for '+cls+' — '+subject+' — '+term+' '+session+'? Confirm that every student and mark has been checked.'))return;
+  const q=await client.from('student_results').upsert(data,{onConflict:'student_id,class_name,subject,academic_session,term,assessment_type'});
+  if(q.error){status('Submission failed. No success is claimed. '+q.error.message,true);return}
+  status('Submitted '+data.length+' result records. They are marked submitted for school review.',false);
+ }
+ function reportModal(){
+  const m=makeModal('tpmcReportModal',`
+   <div class="card"><div class="mh"><div><h3>Generate Terminal Report Card</h3><small>Official TPMC JSS and SSS printable report sheets.</small></div><button type="button" id="tpmcReportClose" aria-label="Close">✕</button></div>
+   <div class="tpmc-result-note">The report card uses the official JSS / SSS layout supplied by the school. Marks, class averages and positions are calculated from records returned by the TPMC database. Missing records remain blank; the system will not invent scores.</div>
+   <div class="tpmc-report-section"><h4>Student and academic details</h4><div class="tpmc-report-grid">
+    <div><label for="tpmcPClass">Class</label><select id="tpmcPClass">${classOptions()}</select></div>
+    <div><label for="tpmcPStudent">Student</label><select id="tpmcPStudent"><option value="">Load students first</option></select></div>
+    <div><label for="tpmcPSession">Academic session</label><input id="tpmcPSession" value="${esc(sessionDefault())}" maxlength="9"></div>
+    <div><label for="tpmcPTerm">Term</label><select id="tpmcPTerm"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div>
+    <div><label for="tpmcPDepartment">Department (SSS)</label><input id="tpmcPDepartment" placeholder="Science / Humanities / Business"></div>
+    <div><label for="tpmcPClassSize">Number in class</label><input id="tpmcPClassSize" type="number" min="1" step="1" placeholder="Auto from roster"></div>
+   </div><div class="tpmc-report-actions"><button type="button" class="btn outline" id="tpmcLoadReportStudents">Load students</button><button type="button" class="btn outline" id="tpmcLoadReportData">Load result data</button></div><div id="tpmcReportDataStatus" role="status" aria-live="polite"></div></div>
+   <div class="tpmc-report-section"><h4>Attendance and term dates</h4><div class="tpmc-report-grid">
+    <div><label for="tpmcPOpen">Times school opened</label><input id="tpmcPOpen" type="number" min="0" step="1"></div>
+    <div><label for="tpmcPPresent">Times present</label><input id="tpmcPPresent" type="number" min="0" step="1"></div>
+    <div><label for="tpmcPAbsent">Times absent</label><input id="tpmcPAbsent" type="number" min="0" step="1"></div>
+    <div><label for="tpmcPVacated">Date school vacated</label><input id="tpmcPVacated" type="date"></div>
+    <div><label for="tpmcPNext">Next term begins</label><input id="tpmcPNext" type="date"></div>
+    <div><label for="tpmcPPhoto">Passport photo (optional)</label><input id="tpmcPPhoto" type="file" accept="image/*"></div>
+   </div></div>
+   <div class="tpmc-report-section"><h4>Affective domain (1–5)</h4><div class="tpmc-report-grid">
+    ${[['Attentiveness','Attentiveness'],['Teamwork','Teamwork'],['Leadership','Leadership'],['Punctuality & neatness','Punctuality & Neatness']].map(x=>'<div><label for="tpmcA'+x[0].replace(/[^a-z]/gi,'')+'">'+x[0]+'</label><select data-affective="'+esc(x[1])+'" id="tpmcA'+x[0].replace(/[^a-z]/gi,'')+'"><option value="">Select rating</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>').join('')}
+   </div></div>
+   <div class="tpmc-report-section"><h4>Psychomotor domain (1–5)</h4><div class="tpmc-report-grid">
+    ${[['Handwriting','Handwriting'],['Practical / lab skills','Practical / Lab Skills'],['Sports & games','Sports & Games']].map(x=>'<div><label for="tpmcM'+x[0].replace(/[^a-z]/gi,'')+'">'+x[0]+'</label><select data-psychomotor="'+esc(x[1])+'" id="tpmcM'+x[0].replace(/[^a-z]/gi,'')+'"><option value="">Select rating</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>').join('')}
+   </div></div>
+   <div class="tpmc-report-section"><h4>Teacher and principal comments</h4><div class="tpmc-report-grid">
+    <div><label for="tpmcPTeacherName">Class teacher's name</label><input id="tpmcPTeacherName"></div>
+    <div><label for="tpmcPPrincipalName">Principal's name</label><input id="tpmcPPrincipalName"></div>
+    <div><label for="tpmcPTeacherComment">Class teacher's comment</label><textarea id="tpmcPTeacherComment"></textarea></div>
+    <div><label for="tpmcPPrincipalComment">Principal's comment</label><textarea id="tpmcPPrincipalComment"></textarea></div>
+   </div><p class="tpmc-report-help">Signatures and the principal's stamp are completed on the printed copy.</p></div>
+   <div class="tpmc-report-actions"><button type="button" class="btn gold" id="tpmcPrintReport">Preview and print report card</button></div>
+   <div class="tpmc-report-help">Print setting: A4 paper, portrait, scale 100%, background graphics enabled. SSS report sheets include the official second-page validity notice.</div></div>`);
+  if(!m.dataset.wired){
+   m.dataset.wired='1';$('tpmcReportClose').onclick=()=>closeM('tpmcReportModal');
+   $('tpmcLoadReportStudents').onclick=loadReportStudents;$('tpmcLoadReportData').onclick=loadReportData;$('tpmcPrintReport').onclick=printReport;
+   $('tpmcPClass').onchange=()=>{$('tpmcPStudent').innerHTML='<option value="">Load students for the selected class</option>';reportRows=[];reportRoster=[];$('tpmcReportDataStatus').textContent='Class changed. Load the roster again.'};
+   $('tpmcPTerm').value=termDefault();
+  }
+  return m;
+ }
+ let reportRoster=[],reportRows=[],reportStudent=null;
+ function reportStatus(msg,bad){const e=$('tpmcReportDataStatus');if(e){e.textContent=msg;e.style.color=bad?'#a00020':'#176b36'}}
+ function openReport(){addStyle();reportModal();openM('tpmcReportModal');reportStatus('','')}
+ W.tpmcOpenReportCard=openReport;
+ async function loadReportStudents(){
+  const cls=$('tpmcPClass').value,sel=$('tpmcPStudent');sel.innerHTML='<option value="">Loading…</option>';
+  try{
+   reportRoster=await fetchRoster(cls);
+   if(!reportRoster.length){sel.innerHTML='<option value="">No active students found</option>';reportStatus('No enrolled students were returned for '+cls+'.',true);return}
+   sel.innerHTML='<option value="">Choose a student…</option>'+reportRoster.map(s=>'<option value="'+esc(val(s.student_id,s.id))+'">'+esc(val(s.full_name,s.child_name,[s.surname,s.first_name,s.middle_name].filter(Boolean).join(' '),'Student'))+' — '+esc(val(s.admission_number,s.admission_no,'No admission number'))+'</option>').join('');
+   $('tpmcPClassSize').value=reportRoster.length;
+   reportStatus(reportRoster.length+' active students loaded for '+cls+'.',false);
+  }catch(e){sel.innerHTML='<option value="">Unable to load students</option>';reportStatus('Roster error: '+(e.message||e),true)}
+ }
+ async function loadReportData(){
+  const client=W.sclSupabase,studentId=$('tpmcPStudent').value,cls=$('tpmcPClass').value,session=$('tpmcPSession').value.trim(),term=$('tpmcPTerm').value;
+  if(!client){reportStatus('TPMC database is not connected.',true);return}
+  if(!studentId){reportStatus('Select a student first.',true);return}
+  if(!/^\d{4}\/\d{4}$/.test(session)){reportStatus('Enter the session in YYYY/YYYY format.',true);return}
+  reportStatus('Loading verified student and class results…',false);
+  try{
+   const student=reportRoster.find(s=>String(val(s.student_id,s.id))===String(studentId));if(!student)throw new Error('The selected student is no longer in the loaded class roster. Reload students.');
+   const q=await client.from('student_results').select('*').eq('class_name',cls).eq('academic_session',session).eq('term',term).limit(5000);
+   if(q.error)throw q.error;
+   reportRows=(q.data||[]).filter(r=>['submitted','approved','published','released',''].includes(String(r.status||'').toLowerCase()));
+   reportStudent=student;
+   const own=reportRows.filter(r=>String(r.student_id)===String(studentId));
+   if(!own.length){reportRows=[];reportStudent=null;reportStatus('No result rows were returned for this student in '+term+' '+session+'. You can print only after marks have been uploaded.',true);return}
+   reportStatus('Loaded '+own.length+' subject result record(s). Check the report preview and complete attendance, ratings and comments before printing.',false);
+  }catch(e){reportRows=[];reportStatus('Could not load results: '+(e.message||e),true)}
+ }
+ function latestForSubject(rows){
+  const by={};rows.forEach(r=>{const k=String(r.subject||'').trim();if(!k)return;const ts=Date.parse(r.updated_at||r.created_at||r.submitted_at||'')||0;if(!by[k]||ts>by[k].ts)by[k]={r,ts}});
+  return by;
+ }
+ function numeric(v){if(v===null||v===undefined||v==='')return null;const n=Number(v);return Number.isFinite(n)?n:null}
+ function buildReportData(){
+  if(!reportStudent||!reportRows.length)throw new Error('Load a student and their result data first.');
+  const studentId=String(val(reportStudent.student_id,reportStudent.id)),cls=$('tpmcPClass').value,session=$('tpmcPSession').value.trim(),term=$('tpmcPTerm').value;
+  const studentRecords=reportRows.filter(r=>String(r.student_id)===studentId),latest=latestForSubject(studentRecords),classSubjects={};
+  const subjects=Object.keys(latest).map(name=>{
+   const r=latest[name].r,ca=numeric(val(r.ca_score,r.ca)),exam=numeric(val(r.exam_score,r.exam)),givenTotal=numeric(r.total);
+   const total=givenTotal!==null?givenTotal:(ca!==null||exam!==null?(ca||0)+(exam||0):null);
+   if(!classSubjects[name])classSubjects[name]=[];
+   return {name,ca,exam,total,grade:total===null?'':gradeOf(total)[1],remark:total===null?'':gradeOf(total)[2],position:null,classAverage:null};
+  });
+  const allByStudent={};
+  reportRows.forEach(r=>{const sid=String(r.student_id||'');if(!sid)return;(allByStudent[sid]=allByStudent[sid]||[]).push(r)});
+  const studentAverages={};
+  Object.keys(allByStudent).forEach(sid=>{
+   const m=latestForSubject(allByStudent[sid]),vals=Object.keys(m).map(k=>{const r=m[k].r,ca=numeric(val(r.ca_score,r.ca)),ex=numeric(val(r.exam_score,r.exam)),t=numeric(r.total);return t!==null?t:(ca!==null||ex!==null?(ca||0)+(ex||0):null)}).filter(x=>x!==null);
+   if(vals.length)studentAverages[sid]=vals.reduce((a,b)=>a+b,0)/vals.length;
+  });
+  const sorted=Object.entries(studentAverages).sort((a,b)=>b[1]-a[1]),position=sorted.findIndex(x=>x[0]===studentId);
+  const overallAverage=subjects.filter(s=>s.total!==null).length?subjects.reduce((a,s)=>a+(s.total||0),0)/subjects.filter(s=>s.total!==null).length:null;
+  subjects.forEach(s=>{
+   const peers={};reportRows.filter(r=>String(r.subject||'').trim()===s.name).forEach(r=>{const sid=String(r.student_id||'');if(!sid)return;const ca=numeric(val(r.ca_score,r.ca)),ex=numeric(val(r.exam_score,r.exam)),tot=numeric(r.total);const n=tot!==null?tot:(ca!==null||ex!==null?(ca||0)+(ex||0):null);if(n!==null)peers[sid]=n});
+   const vals=Object.values(peers);s.classAverage=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
+   const rank=Object.entries(peers).sort((a,b)=>b[1]-a[1]).findIndex(x=>x[0]===studentId);s.position=rank<0?null:rank+1;
+  });
+  const scored=subjects.filter(s=>s.total!==null),sum=scored.reduce((a,s)=>a+s.total,0),avg=scored.length?sum/scored.length:null;
+  const open=numeric($('tpmcPOpen').value),present=numeric($('tpmcPPresent').value),absent=numeric($('tpmcPAbsent').value);
+  const classAvgValues=Object.values(studentAverages),classAverage=classAvgValues.length?classAvgValues.reduce((a,b)=>a+b,0)/classAvgValues.length:null;
+  const dob=val(reportStudent.date_of_birth,reportStudent.dob),age=dob?Math.max(0,Math.floor((Date.now()-new Date(dob).getTime())/31557600000)):val(reportStudent.age);
+  const fullName=val(reportStudent.full_name,reportStudent.child_name,[reportStudent.surname,reportStudent.first_name,reportStudent.middle_name].filter(Boolean).join(' '),'');
+  const attendancePct=open&&present!==null?present/open*100:null;
+  const affective={};D.querySelectorAll('#tpmcReportModal [data-affective]').forEach(e=>affective[e.dataset.affective]=e.value||'—');
+  const psychomotor={};D.querySelectorAll('#tpmcReportModal [data-psychomotor]').forEach(e=>psychomotor[e.dataset.psychomotor]=e.value||'—');
+  const photoFile=$('tpmcPPhoto').files[0];
+  return {type:clsType(cls),className:cls,studentName:fullName,studentId,admission:val(reportStudent.admission_number,reportStudent.admission_no,reportStudent.admission_id),gender:val(reportStudent.gender),age,department:$('tpmcPDepartment').value||val(reportStudent.department),classSize:$('tpmcPClassSize').value||reportRoster.length,session,term,subjects,scoredCount:scored.length,totalMarks:sum,totalObtainable:scored.length*100,average:avg,classAverage,overallGrade:avg===null?'':gradeOf(avg)[1],overallRemark:avg===null?'':gradeOf(avg)[2],position:position<0?null:position+1,schoolOpen:open,present,absent:absent!==null?absent:(open!==null&&present!==null?Math.max(0,open-present):null),attendancePct,vacated:$('tpmcPVacated').value,nextTerm:$('tpmcPNext').value,affective,psychomotor,teacherComment:$('tpmcPTeacherComment').value,principalComment:$('tpmcPPrincipalComment').value,teacherName:$('tpmcPTeacherName').value,principalName:$('tpmcPPrincipalName').value,tradeOptions:clsType(cls)==='SSS'?SSS_TRADES:JSS_TRADES,photoFile};
+ }
+ function dateFmt(v){if(!v)return'—';const d=new Date(v+'T00:00:00');return isNaN(d)?v:d.toLocaleDateString('en-NG',{day:'2-digit',month:'short',year:'numeric'})}
+ function fmt(v,dp=1){return v===null||v===undefined||v===''?'—':Number(v).toLocaleString('en-NG',{maximumFractionDigits:dp})}
+ function reportHTML(r,photoUrl){
+  const senior=r.type==='SSS',accent=senior?'#6c1024':'#075c55',pale=senior?'#f8e5e9':'#d7f5ef',curr=senior?SSS_SUBJECTS:JSS_SUBJECTS;
+  const subjectMap={};r.subjects.forEach(s=>subjectMap[s.name.toLowerCase()]=s);
+  const rows=curr.map((name,i)=>{
+   const s=subjectMap[name.toLowerCase()]||r.subjects.find(x=>x.name.toLowerCase().includes(name.toLowerCase())||name.toLowerCase().includes(x.name.toLowerCase()));
+   return '<tr><td class="subject">'+esc(name.toUpperCase())+'</td><td>'+fmt(s&&s.ca)+'</td><td>'+fmt(s&&s.exam)+'</td><td class="bold">'+fmt(s&&s.total)+'</td><td>'+fmt(s&&s.position,0)+'</td><td>'+fmt(s&&s.classAverage)+'</td><td class="bold">'+esc(s&&s.grade||'')+'</td><td>'+esc(s&&s.remark||'')+'</td></tr>';
+  }).join('');
+  const totalRow='<tr class="total-row"><td>TOTAL</td><td></td><td></td><td>'+fmt(r.totalMarks)+'</td><td></td><td></td><td></td><td></td></tr>';
+  const field=(label,value)=>'<div class="field"><b>'+label+':</b><span>'+esc(value||'—')+'</span></div>';
+  const domainRows=(obj)=>Object.entries(obj).map(([k,v])=>'<div class="domain-row"><span>'+esc(k.toUpperCase())+'</span><b>'+esc(v)+'</b></div>').join('');
+  const trades='<ul class="trade-list">'+r.tradeOptions.map(t=>'<li>'+esc(t.toUpperCase())+'</li>').join('')+'</ul>';
+  const watermark='<img class="watermark" src="'+CREST+'" alt="">';
+  const schoolHead='<header class="school-head"><div class="crest"><img src="'+CREST+'" alt="TPMC school crest"></div><div class="school-title"><h1>THE PEES MODEL COLLEGE</h1><b>MOTTO: “GREATER GLORY”</b><p>AINA ABIDAKUN STREET 5, 5 BUS STOP, IRAYE-EPE, LAGOS, NIGERIA</p><p>TEL: 08058334284, 08089044650 | EMAIL: THEPEESMODELCOLLEGE2023@GMAIL.COM</p></div><div class="passport"><span>'+(senior?'SENIOR':'JUNIOR')+'<br>REPORT</span><img src="'+(photoUrl||'')+'" alt="Passport photo" onerror="this.style.display=\'none\'"></div></header>';
+  const identity=senior?
+   '<div class="identity"><div>'+field('STUDENT NAME',r.studentName)+'</div><div>'+field('SESSION',r.session)+'</div><div>'+field('ADMISSION NO.',r.admission)+'</div><div>'+field('DEPARTMENT',r.department)+'</div><div>'+field('GENDER',r.gender)+'</div><div>'+field('CLASS (SSS 1–3)',r.className)+'</div><div>'+field('AGE',r.age)+'</div><div>'+field('NO. IN CLASS',r.classSize)+'</div><div>'+field('CLASS POSITION',r.position||'—')+'</div><div>'+field('OVERALL GRADE',r.overallGrade)+'</div><div>'+field('OVERALL REMARK',r.overallRemark)+'</div></div>'
+   :'<div class="identity junior"><div>'+field('STUDENT NAME',r.studentName)+'</div><div>'+field('SESSION',r.session)+'</div><div>'+field('ADMISSION NO.',r.admission)+'</div><div>'+field('GENDER',r.gender)+'</div><div>'+field('AGE',r.age)+'</div><div>'+field('CLASS (JSS 1–3)',r.className)+'</div><div>'+field('NO. IN CLASS',r.classSize)+'</div><div>'+field('CLASS POSITION',r.position||'—')+'</div><div>'+field('OVERALL GRADE',r.overallGrade)+'</div><div>'+field('OVERALL REMARK',r.overallRemark)+'</div></div>';
+  const legend='<div class="legend"><span>■ GENERAL / CORE</span><span>■ SCIENCE & TECH</span><span>■ HUMANITIES / ARTS</span><span>■ BUSINESS & TRADE</span><b>NERDC APPROVED '+(senior?'SSS':'JSS')+' CURRICULUM</b></div>';
+  const summary='<div class="summary-col"><h3>TERMINAL PERFORMANCE SUMMARY</h3>'+field('TOTAL SUBJECTS OFFERED',r.scoredCount)+' '+field('TOTAL MARKS OBTAINED',fmt(r.totalMarks))+' '+field('TOTAL MARKS OBTAINABLE',fmt(r.totalObtainable))+' '+field('PERSONAL AVERAGE (%)',r.average===null?'—':fmt(r.average)+'%')+' '+field('CLASS AVERAGE (%)',r.classAverage===null?'—':fmt(r.classAverage)+'%')+'<h3>ATTENDANCE & TERM DATES</h3>'+field('NO. OF TIMES SCHOOL OPEN',fmt(r.schoolOpen,0))+' '+field('NO. OF TIMES PRESENT',fmt(r.present,0))+' '+field('NO. OF TIMES ABSENT',fmt(r.absent,0))+' '+field('ATTENDANCE PERCENTAGE (%)',r.attendancePct===null?'—':fmt(r.attendancePct)+'%')+' '+field('DATE SCHOOL VACATED',dateFmt(r.vacated))+' '+field('NEXT TERM BEGINS',dateFmt(r.nextTerm))+'</div>';
+  const domains='<div class="domains-col"><h3>AFFECTIVE DOMAIN (1–5)</h3>'+domainRows(r.affective)+'<h3>PSYCHOMOTOR DOMAIN (1–5)</h3>'+domainRows(r.psychomotor)+'<h3>NERDC APPROVED TRADE OPTIONS (CHOOSE 1)</h3>'+trades+'</div>';
+  const comments='<div class="comments"><div><b>CLASS TEACHER’S COMMENT:</b><span>'+esc(r.teacherComment||'')+'</span></div><div><b>PRINCIPAL’S COMMENT:</b><span>'+esc(r.principalComment||'')+'</span></div><div class="sign"><span>CLASS TEACHER’S NAME: '+esc(r.teacherName||'')+'</span><span>SIGNATURE & DATE:</span><span>PRINCIPAL’S NAME: '+esc(r.principalName||'')+'</span><span>SIGNATURE & STAMP:</span></div></div>';
+  const footer='<footer>THE PEES MODEL COLLEGE IRAYE-EPE, LAGOS “GREATER GLORY” — '+(senior?'SSS':'JSS')+' REPORT SHEET <span>PAGE 1 OF '+(senior?'2':'1')+'</span></footer>';
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TPMC '+r.type+' Terminal Report — '+esc(r.studentName)+'</title><style>'+
+  '@page{size:A4 portrait;margin:8mm}*{box-sizing:border-box}html,body{margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;color:#17212b;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet{width:100%;min-height:276mm;position:relative;overflow:hidden}.watermark{position:absolute;width:48%;left:26%;top:34%;opacity:.075;z-index:0;pointer-events:none}.content{position:relative;z-index:1}.school-head{display:grid;grid-template-columns:15mm 1fr 18mm;gap:3mm;align-items:center;background:'+accent+';color:white;padding:1.5mm 2.5mm;text-align:center}.crest img{width:12mm;height:12mm;object-fit:contain;border-radius:50%;background:#fff}.school-title h1{font-size:14pt;line-height:1.05;margin:0 0 1mm;font-weight:900}.school-title>b{font-size:8pt;display:block;color:#f8d98b}.school-title p{font-size:6.2pt;margin:1mm 0 0}.passport{height:14mm;border:1px dashed #f7d77d;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:6pt;font-weight:bold;overflow:hidden}.passport img{width:100%;height:100%;object-fit:cover}.report-title{text-align:center;font-weight:900;font-size:8pt;letter-spacing:.15px;border-left:2px solid '+accent+';border-right:2px solid '+(senior?'#d58a23':'#d58a23')+';padding:2mm;margin:1.5mm 0;color:'+accent+';background:'+pale+'}.identity{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #8d9aa7;border-left:1px solid #8d9aa7}.identity.junior{grid-template-columns:repeat(3,1fr)}.identity>div{min-height:5.8mm;border-right:1px solid #8d9aa7;border-bottom:1px solid #8d9aa7}.field{display:flex;align-items:center;min-height:5.2mm;font-size:6.1pt}.field b{font-weight:800;min-width:36%;padding:1mm 1.4mm;border-right:1px solid #a8b1bb}.field span{padding:1mm 1.4mm;flex:1;min-width:0;overflow-wrap:anywhere}.legend{display:grid;grid-template-columns:repeat(4,1fr) 1.6fr;border:1px solid #9aa7b2;margin-top:1.5mm}.legend span,.legend b{padding:.7mm;font-size:5.5pt;font-weight:800;border-right:1px solid #b7c0c8}.legend span:nth-child(1){color:#263b4d}.legend span:nth-child(2){color:#0b8272}.legend span:nth-child(3){color:#b66a16}.legend span:nth-child(4){color:#596b79}.legend b{text-align:center;color:'+accent+'}.subject-table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:1.2mm;font-size:5.5pt}.subject-table th{background:'+accent+';color:white;padding:1mm .5mm;border:1px solid #fff;font-size:5.3pt}.subject-table td{border:1px solid #9ba8b5;padding:.35mm .5mm;height:3.6mm;text-align:center;overflow-wrap:anywhere}.subject-table td.subject{text-align:left;font-weight:750;width:41%}.subject-table th:first-child{width:41%;text-align:left}.subject-table .bold{font-weight:800}.total-row td{background:'+pale+';font-weight:900}.lower{display:grid;grid-template-columns:1fr 1fr;gap:2mm;margin-top:2mm}.summary-col,.domains-col{border:1px solid #9ba8b5}.summary-col .field{border-bottom:1px solid #aeb8c2}.summary-col .field b{min-width:66%;font-weight:500}.summary-col h3,.domains-col h3{background:'+accent+';color:white;font-size:6.5pt;margin:0;padding:1.5mm}.domains-col .domain-row{display:flex;justify-content:space-between;border-bottom:1px solid #aeb8b5;padding:.8mm 1.5mm;font-size:5.7pt;min-height:4.5mm}.domains-col .domain-row b{min-width:9mm;text-align:center}.trade-list{margin:1mm 0;padding:0 0 0 5mm;font-size:5pt;line-height:1.12}.comments{border:1px solid #9ba8b5;margin-top:2mm}.comments>div:not(.sign){display:grid;grid-template-columns:24mm 1fr;min-height:7mm;border-bottom:1px solid #9ba8b5}.comments b{font-size:5.5pt;text-align:center;padding:1.5mm;border-right:1px solid #9ba8b5}.comments span{font-size:5.6pt;padding:1mm;white-space:pre-wrap}.comments .sign{display:grid;grid-template-columns:1.1fr .9fr 1.1fr 1fr;min-height:5.5mm}.comments .sign span{font-size:5.2pt;border-right:1px solid #9ba8b5;white-space:normal}footer{position:absolute;bottom:0;left:0;right:0;background:'+accent+';color:white;padding:1.8mm 2.5mm;font-size:5.5pt;font-weight:800}footer span{float:right}.validity{height:276mm;display:flex;align-items:flex-start;justify-content:center;padding-top:10mm;font-size:9pt;font-weight:900;text-align:center}.page-break{page-break-before:always;break-before:page}@media screen{body{background:#e8edf1;padding:10px}.sheet{max-width:210mm;margin:0 auto 14px;background:white;box-shadow:0 8px 28px #0002;padding:0}.validity{background:white;max-width:210mm;margin:0 auto;box-shadow:0 8px 28px #0002}}@media print{body{background:white}.sheet{height:276mm;min-height:276mm}.validity{height:276mm}.page-break{page-break-before:always;break-before:page}}'+
+  '</style></head><body><section class="sheet"><img class="watermark" src="'+CREST+'" alt=""><div class="content">'+schoolHead+'<div class="report-title">'+esc(r.term.toUpperCase())+' '+esc(r.session)+' ACADEMIC SESSION — '+(senior?'SENIOR SECONDARY SCHOOL (SSS)':'JUNIOR SECONDARY SCHOOL (JSS)')+' TERMINAL REPORT SHEET</div>'+identity+legend+'<table class="subject-table"><thead><tr><th>'+(senior?'SENIOR':'JUNIOR')+' SECONDARY SCHOOL ('+esc(r.className)+') APPROVED SUBJECTS</th><th>CA</th><th>EXAM</th><th>TOTAL</th><th>POS</th><th>CL AVG</th><th>GRADE</th><th>REMARKS</th></tr></thead><tbody>'+rows+totalRow+'</tbody></table><div class="lower">'+summary+domains+'</div>'+comments+'</div>'+footer+'</section>'+(senior?'<section class="validity page-break">ANY ERASURE OR ALTERATION WHATSOEVER ON THIS DOCUMENT RENDERS IT INVALID.</section>':'')+
+  '<script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print()},450)});<\/script></body></html>';
+ }
+ async function printReport(){
+  try{
+   const r=buildReportData();const w=window.open('','_blank');if(!w){reportStatus('Your browser blocked the print window. Allow pop-ups for this site and try again.',true);return}
+   let photoUrl='';const f=r.photoFile;if(f){if(!/^image\//.test(f.type)){w.close();reportStatus('Passport photo must be an image file.',true);return}photoUrl=await new Promise((resolve,reject)=>{const rd=new FileReader();rd.onload=()=>resolve(rd.result);rd.onerror=()=>reject(new Error('Could not read passport photo.'));rd.readAsDataURL(f)})}
+   w.document.open();w.document.write(reportHTML(r,photoUrl));w.document.close();
+   reportStatus('Report card opened in a print-ready window. Confirm A4 portrait settings in the print dialog.',false);
+  }catch(e){reportStatus(e.message||'Could not generate report card.',true)}
+ }
+
+ function installOfficialResultPrinting(){
+  if(W.printResult&&W.printResult.__tpmcOfficial)return;
+  const oldRender=W.renderResults,oldPrint=W.printResult;
+  if(typeof oldRender==='function'&&!oldRender.__tpmcOfficialCapture){
+   const wrapped=function(list){W.__TPMC_LAST_RESULT_LIST=Array.isArray(list)?list.slice():[];return oldRender.apply(this,arguments)};
+   wrapped.__tpmcOfficialCapture=true;W.renderResults=wrapped;
+  }
+  W.printResult=function(){
+   const list=Array.isArray(W.__TPMC_LAST_RESULT_LIST)?W.__TPMC_LAST_RESULT_LIST:[];
+   const src=list[0];
+   if(!src||!Array.isArray(src.subjects)||!src.subjects.length){if(typeof oldPrint==='function')return oldPrint();toastSafe('No result data is available to print.');return}
+   try{
+    const subjects=src.subjects.map(x=>{
+     const ca=numeric(val(x.ca,x.ca_score)),exam=numeric(val(x.exam,x.exam_score)),stored=numeric(x.total);
+     const total=stored!==null?stored:(ca!==null||exam!==null?(ca||0)+(exam||0):null),g=total===null?['','','']:gradeOf(total);
+     return{name:val(x.subject,'—'),ca,exam,total,grade:val(x.grade,g[1]),remark:val(x.remark,g[2]),position:numeric(x.position),classAverage:numeric(val(x.classAverage,x.class_average))};
+    });
+    const scored=subjects.filter(x=>x.total!==null),sum=scored.reduce((a,x)=>a+x.total,0),avg=numeric(src.average)??(scored.length?sum/scored.length:null);
+    const cls=val(src.class,src.className,src.class_name,'JSS 1'),g=avg===null?['','','']:gradeOf(avg);
+    const report={
+     type:clsType(cls),className:cls,studentName:val(src.studentName,src.student_name,src.name,''),
+     studentId:val(src.studentId,src.student_id,''),admission:val(src.admissionNumber,src.admission_number,''),
+     gender:val(src.gender,''),age:val(src.age,''),department:val(src.department,''),classSize:val(src.classSize,src.class_size,''),
+     session:val(src.session,src.academic_session,''),term:val(src.term,''),
+     subjects,scoredCount:scored.length,totalMarks:numeric(src.totalMarks)??sum,
+     totalObtainable:scored.length*100,average:avg,classAverage:numeric(val(src.classAverage,src.class_average)),
+     overallGrade:val(src.overallGrade,src.overall_grade,src.grade,g[1]),
+     overallRemark:val(src.overallRemark,src.overall_remark,src.remark,g[2]),
+     position:val(src.position,''),schoolOpen:numeric(val(src.schoolOpen,src.days_open,src.times_school_open)),
+     present:numeric(val(src.present,src.times_present)),absent:numeric(val(src.absent,src.times_absent)),
+     attendancePct:numeric(src.attendancePct)??(numeric(val(src.present,src.times_present))!==null&&numeric(val(src.schoolOpen,src.days_open,src.times_school_open))>0?100*numeric(val(src.present,src.times_present))/numeric(val(src.schoolOpen,src.days_open,src.times_school_open)):null),
+     vacated:val(src.vacated,src.date_school_vacated,''),nextTerm:val(src.nextTerm,src.next_term_begins,''),
+     affective:src.affective||{'Attentiveness':'—','Teamwork':'—','Leadership':'—','Punctuality & Neatness':'—'},
+     psychomotor:src.psychomotor||{'Handwriting':'—','Practical / Lab Skills':'—','Sports & Games':'—'},
+     teacherComment:val(src.teacherComment,src.teacher_comment,''),principalComment:val(src.principalComment,src.principal_comment,''),
+     teacherName:val(src.teacherName,src.teacher_name,''),principalName:val(src.principalName,src.principal_name,''),
+     tradeOptions:clsType(cls)==='SSS'?SSS_TRADES:JSS_TRADES,photoFile:null
+    };
+    const w=window.open('','_blank');if(!w){toastSafe('Allow pop-ups for this site to print the official report card.');return}
+    w.document.open();w.document.write(reportHTML(report,''));w.document.close();
+   }catch(e){console.error('Official TPMC report printing failed:',e);if(typeof oldPrint==='function')oldPrint();else toastSafe('The report card could not be prepared for printing.')}
+  };
+  W.printResult.__tpmcOfficial=true;
+ }
+
+ function attachActions(){
+  const oldRender=W.renderStudentAttendance;
+  if(typeof oldRender!=='function')return false;if(oldRender.__tpmcAcademic)return true;
+  const wrapped=function(){const result=oldRender.apply(this,arguments);try{
+   const b=$('sclSuiteBody');if(!b)return result;
+   let bar=b.querySelector('#tpmcAcademicActions');if(!bar){bar=D.createElement('div');bar.id='tpmcAcademicActions';bar.className='tpmc-report-actions';bar.innerHTML='<button type="button" class="scl300-cta" id="tpmcUploadResultsBtn">📄 Upload class results</button><button type="button" class="scl300-cta" id="tpmcGenerateReportBtn">🖨️ Generate report cards</button>';b.prepend(bar);$('tpmcUploadResultsBtn').onclick=openResults;$('tpmcGenerateReportBtn').onclick=openReport}
+  }catch(e){console.warn('TPMC academic tools:',e)}return result};
+  wrapped.__tpmcAcademic=true;W.renderStudentAttendance=wrapped;return true;
+ }
+ attachActions();D.addEventListener('DOMContentLoaded',function(){addStyle();initSmoothness();installOfficialResultPrinting();attachActions()});W.addEventListener('load',function(){installOfficialResultPrinting();attachActions()});
+ let attempts=0;(function retry(){if(attachActions()||++attempts>30)return;setTimeout(retry,500)})();
 })();
 </script>
 
@@ -14217,5 +14576,507 @@ function install(){
 install();W.addEventListener('load',install);
 })();
 </script>
+
+<style id="tpmc-upload-studio-css">
+.scl-up-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important}
+#sclChildPhotoPreview,.scl-up-card~.scl-photo-choice{display:none!important}.field:has(>.scl-up-card)>label:first-child,.scl-upslot:has(>.scl-up-card)>label:first-child{display:none!important}.scl-up-card~.scl-uprow.sel small{display:none}
+.scl-up-card{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:6px 0 4px;padding:14px;border-radius:18px;background:linear-gradient(160deg,#fffaf0,#fff3dc)!important;border:1.5px dashed #d9b25f!important;color:#2a1020!important;box-shadow:0 6px 18px rgba(74,15,42,.08);transition:border-color .25s,box-shadow .25s,background .25s}
+.scl-up-card,.scl-up-card *{box-sizing:border-box;text-align:left!important}.scl-up-chip span{display:block!important;width:auto!important}.scl-up-panel button::before,.scl-up-panel button::after,.scl-up-card button::before,.scl-up-card button::after{content:none!important;display:none!important}.scl-up-tray{display:flex!important}.scl-up-tray b,.scl-up-tray small{display:block!important}
+.scl-up-card.over{border-color:#4a0f2a!important;box-shadow:0 0 0 4px rgba(217,178,95,.35)}
+.scl-up-card[data-state=done]{border-style:solid!important;border-color:#2e9b5f!important;background:linear-gradient(160deg,#f4fff8,#e9f9ef)!important}
+.scl-up-art{flex:0 0 auto;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+.scl-up-circle{width:104px;height:104px;border-radius:50%;position:relative;background:radial-gradient(circle at 50% 38%,#fff,#f1e6cf)!important;border:3px dashed #d9b25f;display:flex;align-items:center;justify-content:center;overflow:visible;animation:sclUpPulse 2.4s ease-in-out infinite}
+.scl-up-circle svg{width:60%;height:60%;opacity:.55}
+.scl-up-circle img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;animation:sclUpPop .5s cubic-bezier(.2,1.4,.4,1)}
+.scl-up-card[data-state=done] .scl-up-circle{border:3px solid #2e9b5f;animation:none}
+.scl-up-cam{position:absolute;right:-2px;bottom:2px;width:32px;height:32px;border-radius:50%;background:#4a0f2a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;border:2px solid #fff}
+.scl-up-paper{width:84px;height:108px;border-radius:8px 22px 8px 8px;position:relative;background:#fff!important;border:2px solid #d9b25f;box-shadow:3px 4px 0 rgba(74,15,42,.12);padding:12px 9px 8px;overflow:hidden;animation:sclUpFloat 3s ease-in-out infinite}
+.scl-up-paper:before{content:"";position:absolute;top:0;right:0;width:22px;height:22px;background:linear-gradient(225deg,#fff3dc 50%,#e8cf8e 50%);border-bottom-left-radius:8px}
+.scl-up-paper .ic{display:block;font-size:22px;line-height:1;margin-bottom:7px}
+.scl-up-paper u{display:block;height:5px;border-radius:3px;background:#eadbb8;margin:5px 0;text-decoration:none}
+.scl-up-paper u:nth-of-type(2){width:80%}.scl-up-paper u:nth-of-type(3){width:60%}
+.scl-up-paper .scan{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#d9b25f,transparent);top:0;opacity:0}
+.scl-up-card[data-busy="1"] .scan{opacity:1;animation:sclUpScan 1s linear infinite}
+.scl-up-paper img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:sclUpDrop .55s cubic-bezier(.2,1.3,.4,1)}
+.scl-up-paper .nm{position:absolute;left:4px;right:4px;bottom:6px;font:700 9px/1.2 system-ui;color:#4a0f2a;word-break:break-all;max-height:36px;overflow:hidden;text-align:center;background:rgba(255,255,255,.88);border-radius:4px}
+.scl-up-paper .pdf{position:absolute;left:8px;bottom:34px;background:#b3261e;color:#fff;font:800 10px system-ui;padding:2px 6px;border-radius:4px}
+.scl-up-card[data-state=done] .scl-up-paper{border-color:#2e9b5f;animation:none}
+.scl-up-tick{position:absolute;top:-6px;left:-6px;width:30px;height:30px;border-radius:50%;background:#2e9b5f;color:#fff;display:none;align-items:center;justify-content:center;font-weight:900;border:2px solid #fff;animation:sclUpPop .5s cubic-bezier(.2,1.4,.4,1);z-index:2}
+.scl-up-card[data-state=done] .scl-up-tick{display:flex}
+.scl-up-info{flex:1 1 150px;min-width:0}
+.scl-up-info b{display:block;font-size:15px;color:#2a1020!important}
+.scl-up-req{display:inline-block;margin:3px 0;font:700 11px system-ui;padding:2px 8px;border-radius:999px;background:#4a0f2a;color:#fff}
+.scl-up-req.opt{background:#e9dcc0;color:#5a4320}
+.scl-up-msg{display:block;font-size:12.5px;color:#5b4650!important;margin:2px 0 6px}
+.scl-up-btns{display:flex;flex-wrap:wrap;gap:6px}
+.scl-up-btns button,.scl-up-sug button{border:0;border-radius:10px;padding:8px 12px;font:700 13px system-ui;background:#4a0f2a;color:#fff;cursor:pointer}
+.scl-up-btns button.ghost{background:#fff;color:#4a0f2a;border:1px solid #cdb27a}
+.scl-up-sug{flex:1 1 100%;background:#fff6d6;border:1px solid #e8cf8e;border-radius:10px;padding:8px 10px;font-size:12.5px;color:#4a3410}
+.scl-up-sug button{padding:5px 10px;margin-left:6px}
+.scl-up-list{flex:1 1 100%;display:flex;flex-direction:column;gap:6px}
+.scl-up-chip{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e8cf8e;border-radius:10px;padding:6px 8px;animation:sclUpDrop .45s cubic-bezier(.2,1.3,.4,1)}
+.scl-up-chip img{width:34px;height:42px;object-fit:cover;border-radius:4px;border:1px solid #ddd}
+.scl-up-chip .pp{width:34px;height:42px;border-radius:4px;background:#f3e7c8;display:flex;align-items:center;justify-content:center;font:800 10px system-ui;color:#b3261e}
+.scl-up-chip span{flex:1;min-width:0;font-size:12.5px;word-break:break-all;color:#2a1020}
+.scl-up-chip em{font-style:normal;font-size:11px;background:#efe3c4;border-radius:999px;padding:2px 8px;color:#5a4320;white-space:nowrap}
+.scl-up-chip button{border:0;background:#fde4e4;color:#b3261e;border-radius:8px;width:28px;height:28px;font-weight:800}
+.scl-up-panel{margin:8px 0 12px;border-radius:20px;padding:16px;background:linear-gradient(150deg,#4a0f2a,#2a0a2e)!important;color:#fff!important;box-shadow:0 10px 26px rgba(30,6,24,.3)}
+.scl-up-panel h4{margin:0 0 2px;font-size:17px;color:#f3dca0!important}
+.scl-up-panel p{margin:0 0 10px;font-size:13px;color:#eadff0!important}
+.scl-up-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin:8px 0 12px}.scl-up-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d9b25f,#f3dca0);transition:width .5s}
+.scl-up-tray{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:14px;border-radius:16px;border:2px dashed #d9b25f;background:rgba(255,255,255,.07);cursor:pointer;color:#fff!important}
+.scl-up-tray.over{background:rgba(217,178,95,.25)}
+.scl-up-tray b{font-size:15px;color:#fff!important}.scl-up-tray small{color:#eadff0!important}
+.scl-up-tray .ic{font-size:30px;animation:sclUpFloat 2.6s ease-in-out infinite}
+.scl-up-rows{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.scl-up-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.09);cursor:pointer;color:#fff!important;font-size:13.5px;text-align:left;border:0;width:100%}
+.scl-up-row .dot{width:22px;height:22px;border-radius:50%;border:2px solid #d9b25f;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;flex:0 0 auto}
+.scl-up-row.ok .dot{background:#2e9b5f;border-color:#2e9b5f}
+.scl-up-row span{flex:1}.scl-up-row small{opacity:.8;color:#eadff0!important}
+.scl-up-ask{margin-top:10px;background:#fff6d6;border-radius:12px;padding:10px;color:#4a3410!important;font-size:13px}
+.scl-up-ask b{color:#4a3410!important}.scl-up-ask button{margin:6px 6px 0 0;border:0;border-radius:9px;padding:7px 11px;background:#4a0f2a;color:#fff;font:700 12.5px system-ui}
+@keyframes sclUpPulse{0%,100%{box-shadow:0 0 0 0 rgba(217,178,95,.5)}50%{box-shadow:0 0 0 10px rgba(217,178,95,0)}}
+@keyframes sclUpPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes sclUpDrop{0%{transform:translateY(-26px) rotate(-6deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes sclUpFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes sclUpScan{0%{top:0}100%{top:100%}}
+@media(prefers-reduced-motion:reduce){.scl-up-card *,.scl-up-panel *{animation:none!important}}
+</style>
+<style id="tpmc-smooth-css">
+/* Smoothness: animations only run while visible, lighter glass blur, no layout thrash */
+.tpmc-offscreen,.tpmc-offscreen *,.tpmc-offscreen::before,.tpmc-offscreen::after{animation-play-state:paused!important}
+html.tpmc-lite *,html.tpmc-lite *::before,html.tpmc-lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+</style>
+<style id="tpmc-question-studio-css">
+#tpmcQuestionStudio{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(13,20,34,.68);backdrop-filter:blur(8px)}
+#tpmcQuestionStudio.open{display:flex;animation:tpmcQFade .2s ease}
+#tpmcQuestionStudio .tq-card{width:min(920px,100%);max-height:92dvh;overflow:auto;background:#fff;border-radius:22px;box-shadow:0 24px 80px #0005;color:#172033}
+#tpmcQuestionStudio .tq-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:17px 20px;background:linear-gradient(120deg,#54101f,#8d2638);color:#fff}
+#tpmcQuestionStudio .tq-head h2{margin:0;font-size:20px} #tpmcQuestionStudio .tq-body{padding:18px;display:grid;gap:13px}
+#tpmcQuestionStudio label{font-weight:700;font-size:13px;display:block;margin-bottom:6px}
+#tpmcQuestionStudio input,#tpmcQuestionStudio textarea{width:100%;border:1px solid #d7dce5;border-radius:11px;padding:11px;font:inherit;box-sizing:border-box}
+#tpmcQuestionStudio textarea{min-height:170px;resize:vertical}
+#tpmcQuestionStudio .tq-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#tpmcQuestionStudio .tq-actions{display:flex;gap:9px;flex-wrap:wrap}
+#tpmcQuestionStudio button{border:0;border-radius:10px;padding:11px 15px;font-weight:750;cursor:pointer}
+#tpmcQuestionStudio .tq-primary{background:#741b2d;color:#fff} #tpmcQuestionStudio .tq-soft{background:#f0e8ea;color:#54101f}
+#tpmcQuestionStudio .tq-output{border:1px solid #e0e4eb;border-radius:13px;padding:14px;background:#fbfcfe}
+#tpmcQuestionStudio .tq-output h3{margin:0 0 10px;color:#54101f} #tpmcQuestionStudio .tq-q{padding:10px 0;border-bottom:1px solid #e8ebf0}
+#tpmcQuestionStudio .tq-q:last-child{border:0} #tpmcQuestionStudio .tq-muted{color:#667085;font-size:13px}
+@keyframes tpmcQFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:600px){#tpmcQuestionStudio .tq-row{grid-template-columns:1fr}#tpmcQuestionStudio{padding:6px}#tpmcQuestionStudio .tq-card{max-height:96dvh;border-radius:16px}}
+@media(prefers-reduced-motion:reduce){#tpmcQuestionStudio.open{animation:none}}
+@media print{body.tpmc-print-question>*:not(#tpmcQuestionStudio){display:none!important}#tpmcQuestionStudio{position:static;display:block!important;background:#fff;padding:0}#tpmcQuestionStudio .tq-card{max-height:none;overflow:visible;box-shadow:none}#tpmcQuestionStudio .tq-head,#tpmcQuestionStudio .tq-inputs,#tpmcQuestionStudio .tq-actions{display:none!important}#tpmcQuestionStudio .tq-output{border:0}}
+</style>
+
+<script id="tpmc-geo">
+(function(){
+ var D=document,NG={},US="Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Delaware,District of Columbia,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Massachusetts,Michigan,Minnesota,Mississippi,Missouri,Montana,Nebraska,Nevada,New Hampshire,New Jersey,New Mexico,New York,North Carolina,North Dakota,Ohio,Oklahoma,Oregon,Pennsylvania,Rhode Island,South Carolina,South Dakota,Tennessee,Texas,Utah,Vermont,Virginia,Washington,West Virginia,Wisconsin,Wyoming".split(',');
+ "Abia|Aba North,Aba South,Arochukwu,Bende,Ikwuano,Isiala Ngwa North,Isiala Ngwa South,Isuikwuato,Obi Ngwa,Ohafia,Osisioma,Ugwunagbo,Ukwa East,Ukwa West,Umuahia North,Umuahia South,Umu Nneochi;Adamawa|Demsa,Fufure,Ganye,Gayuk,Gombi,Grie,Hong,Jada,Lamurde,Madagali,Maiha,Mayo Belwa,Michika,Mubi North,Mubi South,Numan,Shelleng,Song,Toungo,Yola North,Yola South;Akwa Ibom|Abak,Eastern Obolo,Eket,Esit Eket,Essien Udim,Etim Ekpo,Etinan,Ibeno,Ibesikpo Asutan,Ibiono Ibom,Ika,Ikono,Ikot Abasi,Ikot Ekpene,Ini,Itu,Mbo,Mkpat Enin,Nsit Atai,Nsit Ibom,Nsit Ubium,Obot Akara,Okobo,Onna,Oron,Oruk Anam,Udung Uko,Ukanafun,Uruan,Urue-Offong/Oruko,Uyo;Anambra|Aguata,Anambra East,Anambra West,Anaocha,Awka North,Awka South,Ayamelum,Dunukofia,Ekwusigo,Idemili North,Idemili South,Ihiala,Njikoka,Nnewi North,Nnewi South,Ogbaru,Onitsha North,Onitsha South,Orumba North,Orumba South,Oyi;Bauchi|Alkaleri,Bauchi,Bogoro,Damban,Darazo,Dass,Gamawa,Ganjuwa,Giade,Itas/Gadau,Jama'are,Katagum,Kirfi,Misau,Ningi,Shira,Tafawa Balewa,Toro,Warji,Zaki;Bayelsa|Brass,Ekeremor,Kolokuma/Opokuma,Nembe,Ogbia,Sagbama,Southern Ijaw,Yenagoa;Benue|Ado,Agatu,Apa,Buruku,Gboko,Guma,Gwer East,Gwer West,Katsina-Ala,Konshisha,Kwande,Logo,Makurdi,Obi,Ogbadibo,Ohimini,Oju,Okpokwu,Otukpo,Tarka,Ukum,Ushongo,Vandeikya;Borno|Abadam,Askira/Uba,Bama,Bayo,Biu,Chibok,Damboa,Dikwa,Gubio,Guzamala,Gwoza,Hawul,Jere,Kaga,Kala/Balge,Konduga,Kukawa,Kwaya Kusar,Mafa,Magumeri,Maiduguri,Marte,Mobbar,Monguno,Ngala,Nganzai,Shani;Cross River|Abi,Akamkpa,Akpabuyo,Bakassi,Bekwarra,Biase,Boki,Calabar Municipal,Calabar South,Etung,Ikom,Obanliku,Obubra,Obudu,Odukpani,Ogoja,Yakurr,Yala;Delta|Aniocha North,Aniocha South,Bomadi,Burutu,Ethiope East,Ethiope West,Ika North East,Ika South,Isoko North,Isoko South,Ndokwa East,Ndokwa West,Okpe,Oshimili North,Oshimili South,Patani,Sapele,Udu,Ughelli North,Ughelli South,Ukwuani,Uvwie,Warri North,Warri South,Warri South West;Ebonyi|Abakaliki,Afikpo North,Afikpo South,Ebonyi,Ezza North,Ezza South,Ikwo,Ishielu,Ivo,Izzi,Ohaozara,Ohaukwu,Onicha;Edo|Akoko-Edo,Egor,Esan Central,Esan North-East,Esan South-East,Esan West,Etsako Central,Etsako East,Etsako West,Igueben,Ikpoba Okha,Orhionmwon,Oredo,Ovia North-East,Ovia South-West,Owan East,Owan West,Uhunmwonde;Ekiti|Ado Ekiti,Efon,Ekiti East,Ekiti South-West,Ekiti West,Emure,Gbonyin,Ido Osi,Ijero,Ikere,Ikole,Ilejemeje,Irepodun/Ifelodun,Ise/Orun,Moba,Oye;Enugu|Aninri,Awgu,Enugu East,Enugu North,Enugu South,Ezeagu,Igbo Etiti,Igbo Eze North,Igbo Eze South,Isi Uzo,Nkanu East,Nkanu West,Nsukka,Oji River,Udenu,Udi,Uzo Uwani;FCT (Abuja)|Abaji,Bwari,Gwagwalada,Kuje,Kwali,Municipal Area Council;Gombe|Akko,Balanga,Billiri,Dukku,Funakaye,Gombe,Kaltungo,Kwami,Nafada,Shongom,Yamaltu/Deba;Imo|Aboh Mbaise,Ahiazu Mbaise,Ehime Mbano,Ezinihitte Mbaise,Ideato North,Ideato South,Ihitte/Uboma,Ikeduru,Isiala Mbano,Isu,Mbaitoli,Ngor Okpala,Nkwerre,Nwangele,Obowo,Oguta,Ohaji/Egbema,Okigwe,Onuimo,Orlu,Orsu,Oru East,Oru West,Owerri Municipal,Owerri North,Owerri West;Jigawa|Auyo,Babura,Biriniwa,Birnin Kudu,Buji,Dutse,Gagarawa,Garki,Gumel,Guri,Gwaram,Gwiwa,Hadejia,Jahun,Kafin Hausa,Kaugama,Kazaure,Kiri Kasama,Kiyawa,Maigatari,Malam Madori,Miga,Ringim,Roni,Sule Tankarkar,Taura,Yankwashi;Kaduna|Birnin Gwari,Chikun,Giwa,Igabi,Ikara,Jaba,Jema'a,Kachia,Kaduna North,Kaduna South,Kagarko,Kajuru,Kaura,Kauru,Kubau,Kudan,Lere,Makarfi,Sabon Gari,Sanga,Soba,Zangon Kataf,Zaria;Kano|Ajingi,Albasu,Bagwai,Bebeji,Bichi,Bunkure,Dala,Dambatta,Dawakin Kudu,Dawakin Tofa,Doguwa,Fagge,Gabasawa,Garko,Garun Mallam,Gaya,Gezawa,Gwale,Gwarzo,Kabo,Kano Municipal,Karaye,Kibiya,Kiru,Kumbotso,Kunchi,Kura,Madobi,Makoda,Minjibir,Nasarawa,Rano,Rimin Gado,Rogo,Shanono,Sumaila,Takai,Tarauni,Tofa,Tsanyawa,Tudun Wada,Ungogo,Warawa,Wudil;Katsina|Bakori,Batagarawa,Batsari,Baure,Bindawa,Charanchi,Dandume,Danja,Dan Musa,Daura,Dutsi,Dutsin-Ma,Faskari,Funtua,Ingawa,Jibia,Kafur,Kaita,Kankara,Kankia,Katsina,Kurfi,Kusada,Mai'Adua,Malumfashi,Mani,Mashi,Matazu,Musawa,Rimi,Sabuwa,Safana,Sandamu,Zango;Kebbi|Aleiro,Arewa Dandi,Argungu,Augie,Bagudo,Birnin Kebbi,Bunza,Dandi,Fakai,Gwandu,Jega,Kalgo,Koko/Besse,Maiyama,Ngaski,Sakaba,Shanga,Suru,Wasagu/Danko,Yauri,Zuru;Kogi|Adavi,Ajaokuta,Ankpa,Bassa,Dekina,Ibaji,Idah,Igalamela-Odolu,Ijumu,Kabba/Bunu,Kogi,Lokoja,Mopa-Muro,Ofu,Ogori/Magongo,Okehi,Okene,Olamaboro,Omala,Oyi,Yagba East,Yagba West;Kwara|Asa,Baruten,Edu,Ekiti,Ifelodun,Ilorin East,Ilorin South,Ilorin West,Irepodun,Isin,Kaiama,Moro,Offa,Oke Ero,Oyun,Pategi;Lagos|Agege,Ajeromi-Ifelodun,Alimosho,Amuwo-Odofin,Apapa,Badagry,Epe,Eti-Osa,Ibeju-Lekki,Ifako-Ijaiye,Ikeja,Ikorodu,Kosofe,Lagos Island,Lagos Mainland,Mushin,Ojo,Oshodi-Isolo,Shomolu,Surulere;Nasarawa|Akwanga,Awe,Doma,Karu,Keana,Keffi,Kokona,Lafia,Nasarawa,Nasarawa Egon,Obi,Toto,Wamba;Niger|Agaie,Agwara,Bida,Borgu,Bosso,Chanchaga,Edati,Gbako,Gurara,Katcha,Kontagora,Lapai,Lavun,Magama,Mariga,Mashegu,Mokwa,Moya,Paikoro,Rafi,Rijau,Shiroro,Suleja,Tafa,Wushishi;Ogun|Abeokuta North,Abeokuta South,Ado-Odo/Ota,Egbado North,Egbado South,Ewekoro,Ifo,Ijebu East,Ijebu North,Ijebu North East,Ijebu Ode,Ikenne,Imeko Afon,Ipokia,Obafemi Owode,Odeda,Odogbolu,Ogun Waterside,Remo North,Shagamu;Ondo|Akoko North-East,Akoko North-West,Akoko South-East,Akoko South-West,Akure North,Akure South,Ese Odo,Idanre,Ifedore,Ilaje,Ile Oluji/Okeigbo,Irele,Odigbo,Okitipupa,Ondo East,Ondo West,Ose,Owo;Osun|Atakunmosa East,Atakunmosa West,Aiyedaade,Aiyedire,Boluwaduro,Boripe,Ede North,Ede South,Egbedore,Ejigbo,Ife Central,Ife East,Ife North,Ife South,Ifedayo,Ifelodun,Ila,Ilesa East,Ilesa West,Irepodun,Irewole,Isokan,Iwo,Obokun,Odo Otin,Ola Oluwa,Olorunda,Oriade,Orolu,Osogbo;Oyo|Afijio,Akinyele,Atiba,Atisbo,Egbeda,Ibadan North,Ibadan North-East,Ibadan North-West,Ibadan South-East,Ibadan South-West,Ibarapa Central,Ibarapa East,Ibarapa North,Ido,Irepo,Iseyin,Itesiwaju,Iwajowa,Kajola,Lagelu,Ogbomosho North,Ogbomosho South,Ogo Oluwa,Olorunsogo,Oluyole,Ona Ara,Orelope,Ori Ire,Oyo East,Oyo West,Saki East,Saki West,Surulere;Plateau|Barkin Ladi,Bassa,Bokkos,Jos East,Jos North,Jos South,Kanam,Kanke,Langtang North,Langtang South,Mangu,Mikang,Pankshin,Qua'an Pan,Riyom,Shendam,Wase;Rivers|Abua/Odual,Ahoada East,Ahoada West,Akuku-Toru,Andoni,Asari-Toru,Bonny,Degema,Eleme,Emohua,Etche,Gokana,Ikwerre,Khana,Obio/Akpor,Ogba/Egbema/Ndoni,Ogu/Bolo,Okrika,Omuma,Opobo/Nkoro,Oyigbo,Port Harcourt,Tai;Sokoto|Binji,Bodinga,Dange Shuni,Gada,Goronyo,Gudu,Gwadabawa,Illela,Isa,Kebbe,Kware,Rabah,Sabon Birni,Shagari,Silame,Sokoto North,Sokoto South,Tambuwal,Tangaza,Tureta,Wamako,Wurno,Yabo;Taraba|Ardo Kola,Bali,Donga,Gashaka,Gassol,Ibi,Jalingo,Karim Lamido,Kurmi,Lau,Sardauna,Takum,Ussa,Wukari,Yorro,Zing;Yobe|Bade,Bursari,Damaturu,Fika,Fune,Geidam,Gujba,Gulani,Jakusko,Karasuwa,Machina,Nangere,Nguru,Potiskum,Tarmuwa,Yunusari,Yusufari;Zamfara|Anka,Bakura,Birnin Magaji/Kiyaw,Bukkuyum,Bungudu,Gummi,Gusau,Kaura Namoda,Maradun,Maru,Shinkafi,Talata Mafara,Tsafe,Zurmi".split(';').forEach(function(r){var p=r.split('|');NG[p[0]]=p[1].split(',')});
+ var FIX={religion:['Christianity','Islam','Traditional','Prefer not to say'],gender:['Male','Female']};
+ function opt(v,t,sel){var o=D.createElement('option');o.value=v;o.textContent=t==null?v:t;if(sel)o.selected=true;return o}
+ function swap(el,tag){ // replace element keeping identity attributes
+  if(el.tagName.toLowerCase()===tag)return el;
+  var n=D.createElement(tag);['name','id','class','style','required'].forEach(function(a){if(el.hasAttribute(a))n.setAttribute(a,el.getAttribute(a))});
+  if(el.dataset.k)n.dataset.k=el.dataset.k;if(tag==='input'){n.type='text';n.placeholder=el.dataset.ph||''}
+  el.parentNode.replaceChild(n,el);return n}
+ function fill(sel,list,first,keep){
+  var cur=keep!==undefined?keep:sel.value;sel.innerHTML='';sel.appendChild(opt('',first));
+  list.forEach(function(x){sel.appendChild(opt(x,x,x===cur))});
+  if(cur&&list.indexOf(cur)<0){sel.appendChild(opt(cur,cur,true))}
+ }
+ function otherable(sel){ // "Other (type it)" option reveals a text box; typed value becomes the option value
+  if(sel.__oth)return;sel.__oth=1;
+  var oi=[].findIndex.call(sel.options,function(o){return /^other/i.test(o.textContent)&&!o.value});
+  if(oi<0)return;var box=null;
+  function show(){
+   if(sel.selectedIndex!==oi){if(box){box.remove();box=null}return}
+   if(box)return;box=D.createElement('input');box.type='text';box.placeholder='Type it here';box.className=sel.className;box.setAttribute('style',sel.getAttribute('style')||'');box.style.marginTop='6px';
+   box.addEventListener('input',function(){sel.options[oi].value=box.value.trim();sel.dispatchEvent(new Event('change',{bubbles:true}))});
+   sel.parentNode.insertBefore(box,sel.nextSibling);box.focus()}
+  sel.addEventListener('change',show);
+  var v=sel.dataset.pre;if(v&&!/^$/.test(v)){} }
+ function geo(root){
+  var st=root.querySelector('[name="stateOfOrigin"],[data-k="state_of_origin"]'),lg=root.querySelector('[name="lgaOfOrigin"],[data-k="lga_of_origin"]');
+  if(!st||!lg||st.__geo)return;
+  var cc=root.querySelector('[name="countryOfOrigin"]'),pre=[st.value,lg.value];
+  st=swap(st,'select');st.__geo=1;lg=swap(lg,'select');
+  function setLga(keep){lg=root.querySelector('[name="lgaOfOrigin"],[data-k="lga_of_origin"]');var c=cc?cc.value:'Nigeria';
+   if(c!=='Nigeria'){lg=swap(lg,'input');lg.placeholder=c==='United States'?'County or city':'Region / district';return}
+   lg=swap(lg,'select');var L=NG[st.value];
+   if(!L){fill(lg,[],'Choose state first');return}
+   fill(lg,L,'Choose LGA',keep);lg.appendChild(opt('', 'Other (type it)…'));lg.__oth=0;otherable(lg)}
+  function setState(keep){st=root.querySelector('[name="stateOfOrigin"],[data-k="state_of_origin"]');var c=cc?cc.value:'Nigeria';
+   if(c==='Other country'){st=swap(st,'input');st.placeholder='State / province';st.__geo=1;st.addEventListener('input',function(){});setLga();return}
+   st=swap(st,'select');st.__geo=1;fill(st,c==='United States'?US:Object.keys(NG),'Choose state',keep);
+   st.addEventListener('change',function(){setLga()});setLga()}
+  if(cc)cc.addEventListener('change',function(){setState('')});
+  setState(pre[0]);if(pre[1])setLga(pre[1]);
+ }
+ function simple(root){
+  root.querySelectorAll('[data-k="religion"],[data-k="gender"]').forEach(function(el){var k=el.dataset.k,v=el.value,s=swap(el,'select');fill(s,FIX[k],'Choose',v);if(k==='religion'){s.appendChild(opt('','Other (type it)…'));otherable(s)}});
+  root.querySelectorAll('select[data-other]').forEach(otherable)}
+ window.tpmcGeo={enhance:function(root){root=root||D;geo(root);simple(root)}};
+ function init(){var f=D.getElementById('form');if(f)geo(f);simple(D)}
+ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',init);else init();
+ // worker form is built on demand
+ new MutationObserver(function(){D.querySelectorAll('select[data-other]').forEach(otherable)}).observe(D.body||D.documentElement,{childList:true,subtree:true});
+})();
+</script>
+<script id="tpmc-question-engine">
+/* Offline question engine. No AI and no internet needed.
+   It reads the study notes a teacher types, uploads or scans, then builds objective and theory questions by rules:
+   fill-in-the-blank and "which best describes" questions from the notes, with wrong options taken from other words in the same notes. */
+(function(root){'use strict';
+var STOP={};('the a an and or of to in on at for with by from is are was were be been being as that this these those it its their there which who whom whose what when where how also can may will would should could has have had do does did not no but if then than so such into over under between during each other more most many some any all both only very one two three four five six your you we they he she his her our us them about after before because while through using use used called known make makes made like get gets give gives given said says example examples important things thing way ways part parts many much well still just even those these here also take takes taken found breathe release happens happen need needs tiny keep keeps help helps carry carries place takes show shows hold holds').split(' ').forEach(function(w){STOP[w]=1});
+
+function rng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,r){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function escRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function stem(w){return String(w).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,6)}
+function cap1(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function cleanText(t){return String(t||'').replace(/\r/g,'').replace(/-\n(?=[a-z])/g,'').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/[|¦]/g,' ').replace(/_{2,}/g,' ').replace(/[ \t]+/g,' ')}
+function isHeading(l){var w=l.split(' ');return w.length<=7&&l.length<=60&&!/[.!?,;]$/.test(l)&&/^[A-Z0-9]/.test(l)&&/[A-Za-z]{3}/.test(l)}
+
+/* 1. Read the notes into clean sentences and headings */
+function parseNotes(text,tops){
+ var lines=cleanText(text).split('\n'),sents=[],heads=[],buf='',cur=null,top=null,tl=(tops||[]).map(function(t){return t.toLowerCase()});
+ function add(s){s=s.replace(/\s+/g,' ').trim();var w=s.split(' ').length,letters=(s.match(/[A-Za-z]/g)||[]).length;
+  if(w<6||w>34||letters/s.length<.72||/https?:|www\./i.test(s))return;sents.push({t:s,head:cur,top:top})}
+ function flush(){if(!buf.trim())return;(buf.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g)||[]).forEach(add);buf=''}
+ lines.forEach(function(l){l=l.trim();if(!l){flush();return}
+  if(/^[-*•▪●◦]\s|^\(?\d{1,2}[.)]\s/.test(l)){flush();buf=l.replace(/^[-*•▪●◦]\s*|^\(?\d{1,2}[.)]\s*/,'');if(!/[.!?]$/.test(buf))buf+='.';flush();return}
+  var ti=tl.indexOf(l.toLowerCase());if(ti>=0){flush();top=tops[ti];cur=top;return}
+  if(isHeading(l)){flush();cur=l.replace(/:$/,'');if(!top&&heads.indexOf(cur)<0)heads.push(cur);return}
+  buf+=(buf?' ':'')+l});
+ flush();
+ return {sents:sents,heads:heads};
+}
+
+/* 2. Share the sentences between the topics */
+function assignTopics(sents,topics){
+ var tw=topics.map(function(t){return t.split(/\s+/).map(stem).filter(function(w){return w.length>=4&&!STOP[w]})}),prev=0;
+ sents.forEach(function(s,i){
+  if(s.top!=null){var k=topics.indexOf(s.top);if(k>=0){s.ti=k;prev=k;return}}
+  var toks=(s.t.match(/[A-Za-z]+/g)||[]).map(stem),hd=(s.head||'').split(/\s+/).map(stem),best=-1,bs=0;
+  tw.forEach(function(ws,ti){var sc=0;ws.forEach(function(w){if(toks.indexOf(w)>=0)sc++;if(hd.indexOf(w)>=0)sc+=2});if(sc>bs){bs=sc;best=ti}});
+  s.ti=best>=0?best:(topics.length?(i<1?0:prev):0);prev=s.ti;
+ });
+}
+
+/* 3. Word pool: every useful word in the notes (used to make wrong options) */
+function tokens(s){return s.match(/[A-Za-z][A-Za-z'\-]*|\d+(?:[.,]\d+)?/g)||[]}
+function buildPool(sents){
+ var pool={};
+ sents.forEach(function(s){
+  var seen={};s.toks=tokens(s.t);
+  s.toks.forEach(function(w,i){
+   var num=/^\d/.test(w),k=w.toLowerCase();
+   if(!num&&(w.length<4||STOP[k]))return;if(num&&w.length>7)return;
+   var p=pool[k]||(pool[k]={k:k,w:num?w:w.toLowerCase(),c:0,num:num,cap:false,ti:{}});
+   if(!seen[k]){p.c++;seen[k]=1}
+   if(i>0&&/^[A-Z]/.test(w)&&!num){p.cap=true;p.w=w}
+   p.ti[s.ti]=1;
+  });
+ });
+ return pool;
+}
+function fmtLike(n,like){var d=(like.split('.')[1]||'').length;return d?n.toFixed(d):String(Math.round(n))}
+function suf(k){return /(?:ed|en)$/.test(k)?'ed':/ing$/.test(k)?'ing':/ly$/.test(k)?'ly':'n'}
+function distractors(ans,s,pool,r){
+ var out=[];
+ if(ans.num){
+  var v=parseFloat(ans.w.replace(/,/g,'')),vs=[v*2,v+1,v-1,v+10,v*10,v+5,v-5,v/2,v+2,v-2,v*3];
+  shuffle(vs,r).forEach(function(x){if(x>0&&x!==v&&isFinite(x)){var f=fmtLike(x,ans.w);if(f!==ans.w&&out.indexOf(f)<0)out.push(f)}});
+  return out.slice(0,4);
+ }
+ var sl=s.t.toLowerCase(),a=stem(ans.w),list=Object.keys(pool).map(function(k){return pool[k]}).filter(function(p){
+  return !p.num&&p.k!==ans.k&&stem(p.w)!==a&&Math.abs(p.w.length-ans.w.length)<=5&&sl.indexOf(p.k)<0&&p.cap===ans.cap&&suf(p.k)===suf(ans.k)});
+ list.sort(function(x,y){return ((y.ti[s.ti]?2:0)+Math.min(y.c,4)*2)-((x.ti[s.ti]?2:0)+Math.min(x.c,4)*2)});
+ var top=shuffle(list.slice(0,14),r),used={};
+ top.forEach(function(p){if(out.length<4&&!used[stem(p.w)]){used[stem(p.w)]=1;out.push(/^[A-Z]/.test(ans.w)?cap1(p.w):p.w)}});
+ return out;
+}
+function answerCandidates(s,pool){
+ var list=[],n=s.toks.length;
+ s.toks.forEach(function(w,i){
+  var num=/^\d/.test(w),k=w.toLowerCase();if(!num&&(w.length<4||STOP[k]))return;if(num&&w.length>7)return;
+  var p=pool[k];if(!p)return;
+  var sc=num?4:Math.min(w.length,10)-3;
+  if(!num&&i>0&&/^[A-Z]/.test(w))sc+=3;if(p.c>=2)sc+=2;if(i>n/3)sc+=1;if(w.length<5&&!num)sc-=2;if(!num&&suf(k)!=='n')sc-=5;if(!num&&s.toks.filter(function(x){return x.toLowerCase()===k}).length>1)sc-=20;
+  list.push({w:w,k:k,num:num,cap:!num&&i>0&&/^[A-Z]/.test(w),sc:sc});
+ });
+ var seen={};return list.sort(function(a,b){return b.sc-a.sc}).filter(function(c){if(seen[c.k])return false;seen[c.k]=1;return true});
+}
+var DEF=/^((?:[A-Z][\w'\-]*)(?:\s[\w'\-]+){0,3}?)\s+(?:is|are|means|refers to|is defined as|are defined as|is called)\s+(?:the |a |an )?(.{12,})$/;
+function defOf(s){
+ var m=s.t.replace(/[.!?]+$/,'').match(DEF);if(!m)return null;
+ var term=m[1].replace(/^(?:The|A|An)\s+/,'').trim(),words=m[2].split(' ');if(!term||term.split(' ').length>4||STOP[term.toLowerCase()]||/^\w+(?:ed|en)\b/i.test(m[2])||/^(?:found|made|used|given|kept|stored|known|broken)\b/i.test(m[2]))return null;
+ return {term:term,desc:words.slice(0,13).join(' ').replace(/[,;:]$/,''),full:m[2]};
+}
+
+/* 4. Objective questions */
+function buildObjectives(parsed,topics,n,seed){
+ var r=rng(seed),sents=parsed.sents;if(!topics.length)topics=['General'];
+ assignTopics(sents,topics);var pool=buildPool(sents);
+ var defs=[];sents.forEach(function(s,i){var d=defOf(s);if(d){s.def=d;defs.push(s)}});
+ var queues=topics.map(function(){return []});
+ sents.forEach(function(s){queues[s.ti].push(s)});queues=queues.map(function(q){return shuffle(q,r)});
+ var made=[],useTerm={},usedS={},defMade=0,maxDef=Math.min(5,Math.floor(n*.3));
+ function tryDef(s){
+  if(!s.def||defMade>=maxDef||defs.length<5)return null;
+  var others=defs.filter(function(x){return x!==s&&x.def.desc.split(' ').slice(0,3).join(' ').toLowerCase()!==s.def.desc.split(' ').slice(0,3).join(' ').toLowerCase()});
+  others.sort(function(a,b){return (b.ti===s.ti?1:0)-(a.ti===s.ti?1:0)});
+  var d=shuffle(others.slice(0,10),r),opts=[],seen={};
+  d.forEach(function(x){var k=x.def.desc.toLowerCase();if(opts.length<4&&!seen[k]){seen[k]=1;opts.push(x.def.desc)}});
+  if(opts.length<4)return null;defMade++;
+  return {q:'Which of the following best describes "'+s.def.term+'"?',correct:s.def.desc,wrong:opts,ans:s.def.term,ti:s.ti};
+ }
+ function tryCloze(s,idx){
+  var cands=answerCandidates(s,pool),c=cands[idx||0];if(!c||c.sc<0||(useTerm[c.k]||0)>=2)return null;
+  var wrong=distractors(c,s,pool,r);if(wrong.length<4)return null;
+  useTerm[c.k]=(useTerm[c.k]||0)+1;
+  var blank=s.t.replace(new RegExp('(^|[^A-Za-z0-9])'+escRe(c.w)+'(?![A-Za-z0-9])'),function(m,p){return p+'__________'});
+  if(blank===s.t)return null;
+  return {q:blank,correct:c.w,wrong:wrong,ans:c.w,ti:s.ti};
+ }
+ function pass(idx){
+  var guard=0;
+  while(made.length<n&&guard++<5000){
+   var progressed=false;
+   for(var t=0;t<topics.length&&made.length<n;t++){
+    while(queues[t].length){
+     var s=queues[t].shift();if(idx===0&&usedS[s.t])continue;
+     var q=(idx===0&&tryDef(s))||tryCloze(s,idx);
+     if(q){usedS[s.t]=1;made.push(q);progressed=true;break}
+    }
+   }
+   if(!progressed)break;
+  }
+ }
+ pass(0);
+ if(made.length<n){queues=topics.map(function(){return []});sents.forEach(function(s){queues[s.ti].push(s)});queues=queues.map(function(q){return shuffle(q,r)});pass(1)}
+ if(made.length<n)return {shortage:made.length,usable:sents.length};
+ var letters=['A','B','C','D','E'],pos=[];for(var i=0;i<n;i++)pos.push(i%5);pos=shuffle(pos,r);
+ made=shuffle(made,r).slice(0,n);
+ return {objectives:made.map(function(m,i){
+  var w=shuffle(m.wrong,r).slice(0,4),o={},j=0;
+  letters.forEach(function(L,k){o[L]=k===pos[i]?m.correct:w[j++]});
+  return {q:cap1(m.q),options:o,ans:letters[pos[i]],answerText:m.ans};
+ }),defs:defs.map(function(s){return {term:s.def.term,ti:s.ti}}),pool:pool,sents:sents};
+}
+
+/* 5. Theory questions: 5 questions, each (a)(b)(c) worth 3 + 4 + 3 = 10 marks */
+function pickTerms(topics,parsed,info){
+ var out=topics.map(function(t,ti){
+  var d=(info.defs||[]).filter(function(x){return x.ti===ti}).map(function(x){return x.term});
+  var heads=parsed.heads.filter(function(h){return stem(h)===stem(t)});
+  return {topic:t,terms:d};
+ });
+ return out;
+}
+function buildTheory(topics,info,seed){
+ var r=rng(seed+7),T=topics.length?topics:['this topic'],tm=pickTerms(T,{heads:[]},info||{}),all=(info&&info.defs||[]).map(function(x){return x.term}),out=[];
+ var sets=[
+  function(t,x){return [['Define '+x+'.',3],['Explain '+x+' in your own words and give two examples.',4],['State two reasons why '+t+' is important.',3]]},
+  function(t,x){return [['What is meant by '+t+'?',3],['List four (4) points you have learnt about '+x+'.',4],['Give two uses of '+x+' in everyday life.',3]]},
+  function(t,x){return [['Mention three (3) important words used in '+t+'.',3],['Describe '+x+' clearly, using a simple example.',4],['State two mistakes students can make in '+t+' and how to avoid them.',3]]}
+ ];
+ for(var i=0;i<5;i++){
+  var ti=i%T.length,t=T[ti],terms=tm[ti]?tm[ti].terms:[],x=terms.length?terms[Math.floor(r()*terms.length)]:(all.length&&r()>.5?all[Math.floor(r()*all.length)]:t);
+  var parts=sets[(i+Math.floor(i/T.length))%3](t,x);
+  out.push({stem:'',parts:parts.map(function(p,k){return {label:'abc'[k],text:p[0],marks:p[1]}})});
+ }
+ return out;
+}
+
+/* 6. Whole papers */
+function topicsFrom(userTopics,parsed){
+ var t=userTopics.slice(0,10);if(t.length)return t;
+ if(parsed.heads.length)return parsed.heads.slice(0,10);
+ return ['General'];
+}
+function exam(notes,userTopics,seed){
+ var p=parseNotes(notes,userTopics.slice(0,10)),topics=topicsFrom(userTopics,p),o=buildObjectives(p,topics,20,seed);
+ if(o.shortage!=null)return o;
+ return {topics:topics,objectives:o.objectives,theory:buildTheory(topics,o,seed)};
+}
+function assignment(notes,userTopics,seed){
+ var p=parseNotes(notes,userTopics.slice(0,10)),topics=topicsFrom(userTopics,p),o=buildObjectives(p,topics,5,seed);
+ if(o.shortage!=null)return o;
+ var th=buildTheory(topics,o,seed),short=th.map(function(q){return q.parts[0].text.replace(/^(Define|What is meant by)\s+/,'Define ').replace(/\?$/,'.')});
+ return {topics:topics,objectives:o.objectives,shortQs:short};
+}
+function lesson(notes,userTopics,v,seed){
+ var p=parseNotes(notes,userTopics.slice(0,10)),topics=topicsFrom(userTopics,p);assignTopics(p.sents,topics);
+ var pool=buildPool(p.sents),o=buildObjectives(p,topics,5,seed),defs=p.sents.map(defOf).filter(Boolean).slice(0,3),
+  facts=p.sents.slice(0,10).map(function(s){return s.t}),terms=defs.map(function(d){return d.term}),
+  ev=o.shortage!=null?[]:o.objectives.map(function(q){return q.q+'  (Answer: '+q.answerText+')'});
+ var md=['## Subject','- '+v.subject,'## Class','- '+v.cls,'## Topic','- '+topics.join(', '),'## Duration','- 40 minutes','## Behavioural Objectives','- By the end of the lesson, pupils should be able to:'];
+ (terms.length?terms.map(function(t){return 'define and explain '+t}):topics.map(function(t){return 'explain the main ideas of '+t})).forEach(function(x){md.push('- '+x)});
+ md.push('- answer simple questions on '+topics[0],'## Instructional Materials','- Chalkboard, textbook, charts and real objects','## Previous Knowledge','- Pupils have already learnt related ideas in '+v.subject+'.','## Introduction','- The teacher asks two or three questions on earlier work, then introduces '+topics[0]+'.','## Content (from your notes)');
+ facts.forEach(function(f){md.push('- '+f)});if(!facts.length)md.push('- Add the lesson content from your textbook.');
+ md.push('## Presentation','- Step 1: The teacher states and explains the main idea of '+topics[0]+' with examples.','- Step 2: Pupils read and copy the key points from the board.','- Step 3: The teacher guides pupils through one worked example or demonstration.','- Step 4: Pupils practise in pairs while the teacher moves round the class.','## Evaluation');
+ ev.forEach(function(e,i){md.push((i+1)+'. '+e.replace(/\s+\(Answer:.*$/,''))});if(!ev.length)md.push('- Ask five oral questions on the lesson.');
+ md.push('## Conclusion','- The teacher summarises the key points and corrects mistakes.','## Assignment','- Write short notes on '+(terms[0]||topics[0])+' and give two examples.');
+ return md.join('\n');
+}
+root.tpmcQuestionEngine={parseNotes:parseNotes,exam:exam,assignment:assignment,lesson:lesson,headings:function(t){return parseNotes(t).heads}};
+})(typeof window!=='undefined'?window:globalThis);
+</script>
+<script id="tpmc-smooth-motion">
+(function(){
+ if(window.__tpmcSmooth)return;window.__tpmcSmooth=1;
+ var io=null,seen=new WeakSet(),t=0;
+ function track(){
+  if(!('IntersectionObserver' in window)||!document.getAnimations)return;
+  if(!io)io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('tpmc-offscreen',!e.isIntersecting)})},{rootMargin:'80px'});
+  document.getAnimations().forEach(function(a){var e=a.effect&&a.effect.target;if(!e||seen.has(e))return;var it=a.effect.getComputedTiming().iterations;if(it===Infinity){seen.add(e);io.observe(e)}})}
+ function later(){clearTimeout(t);t=setTimeout(track,400)}
+ window.addEventListener('load',function(){setTimeout(track,800)});
+ document.addEventListener('click',later,true);
+ /* adaptive: if the device cannot hold ~45fps, drop glass blur */
+ var low=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;
+ if(low)document.documentElement.classList.add('tpmc-lite');
+ window.addEventListener('load',function(){setTimeout(function(){
+  var n=0,t0=performance.now();function f(t1){n++;if(t1-t0<1500)requestAnimationFrame(f);else if(n/((t1-t0)/1000)<42)document.documentElement.classList.add('tpmc-lite')}requestAnimationFrame(f)},2500)});
+})();
+</script>
+<script id="tpmc-upload-studio">
+(function(){'use strict';
+var D=document,SCOPE='#form,#workerForm',esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})};
+var SLOT={childPhoto:'photo',photo:'photo',cfPh:'photo',parentPhoto:'pphoto',cv:'cv',cvSupporting:'cvdocs',applicationLetter:'letter',appSupporting:'appdocs',birthCertificate:'birth',previousResult:'result',immunizationRecord:'health',transferCertificate:'transfer',parentIdDocument:'id'};
+var INFO={photo:['👤','Passport photo','a clear, front-facing photo'],pphoto:['👤','Parent / guardian photo','optional, but nice to have'],cv:['📄','CV / Résumé','a PDF of your CV'],cvdocs:['🎓','Certificates & credentials','add up to 5 — PDF or photo'],letter:['✉️','Application letter','a PDF letter'],appdocs:['📎','Supporting documents','add up to 5 — PDF or photo'],birth:['👶','Birth certificate','a photo or scan of it'],result:['📊','Previous school result','last report card, if any'],health:['💉','Health / immunisation record','if you have one'],transfer:['🔁','Transfer certificate','for transfer students'],id:['🪪','Parent / guardian ID','NIN, licence, passport…'],doc:['📎','Document','PDF or photo']};
+var CAND={photo:['photo'],cv:['cv','cvdocs'],letter:['letter','appdocs'],cert:['cvdocs','appdocs'],id:['id','cvdocs','appdocs'],birth:['birth'],result:['result','cvdocs'],health:['health'],transfer:['transfer']};
+var KINDTXT={photo:'Photo',cv:'CV',letter:'Letter',cert:'Certificate',id:'ID',birth:'Birth certificate',result:'Result',health:'Health record',transfer:'Transfer certificate'};
+function classify(n){n=String(n||'').toLowerCase();
+ if(/birth|age.?decl/.test(n))return'birth';if(/immuni|vaccin|health|medical|clinic/.test(n))return'health';if(/transfer|testimonial|leaving/.test(n))return'transfer';
+ if(/photo|selfie|portrait|headshot|profile|passport.?photo/.test(n))return'photo';if(/(^|[^a-z])cv([^a-z]|$)|resume|résumé|curriculum|vitae/.test(n))return'cv';
+ if(/letter|cover|application/.test(n))return'letter';if(/report.?card|result|scoresheet|term/.test(n))return'result';
+ if(/(^|[^a-z])nin([^a-z]|$)|national|driver|licen|voter|identif|id[-_ ]?card|(^|[^a-z])id([^a-z]|$)|passport/.test(n))return'id';
+ if(/certificate|certificat|ssce|waec|neco|\bnce\b|degree|b\.?sc|\bhnd\b|diploma|transcript|qualif|trcn|credential|award/.test(n))return'cert';return''}
+function slotOf(i){var k=SLOT[i.name]||SLOT[i.id];if(k)return k;if(/^certificate/.test(i.name||''))return'appdocs';return i.accept&&!/pdf|\.doc/.test(i.accept)?'photo':'doc'}
+function kb(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+function okAccept(i,f){var a=(i.getAttribute('accept')||'').toLowerCase();if(!a)return true;var ext=('.'+String(f.name).split('.').pop()).toLowerCase();return a.split(',').some(function(t){t=t.trim();return t===ext||(t.slice(-2)==='/*'&&f.type.indexOf(t.slice(0,-1))===0)||t===f.type})}
+function maxOf(i){var l=(i.closest('.field,.scl-upslot')||{}).textContent||'';var m=l.match(/up to (\d)/i);return m?+m[1]:(i.multiple?5:1)}
+async function shrink(f,isPhoto){
+ if(/^image\//.test(f.type)&&!/^image\/(jpeg|png|webp)$/.test(f.type))throw new Error('unsupported');if(!/^image\/(jpeg|png|webp)$/.test(f.type))return{file:f,url:'',before:f.size,after:f.size};
+ var bmp;try{bmp=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){try{bmp=await new Promise(function(res,rej){var im=new Image();im.onload=function(){res(im)};im.onerror=rej;im.src=URL.createObjectURL(f)})}catch(e2){throw new Error('unreadable')}}
+ var max=isPhoto?900:1600,cap=isPhoto?350e3:900e3,s=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=D.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+ var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+ var q=.88,blob;for(;q>=.5;q-=.08){blob=await new Promise(function(r){c.toBlob(r,'image/jpeg',q)});if(blob&&blob.size<=cap)break}
+ if(!blob||(blob.size>=f.size&&s===1))return{file:f,url:URL.createObjectURL(f),before:f.size,after:f.size};
+ var nf=new File([blob],String(f.name).replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg',lastModified:Date.now()});return{file:nf,url:URL.createObjectURL(blob),before:f.size,after:blob.size}}
+var SIL='<svg viewBox="0 0 64 64"><circle cx="32" cy="24" r="12" fill="#b99a55"/><path d="M8 60c2-16 14-22 24-22s22 6 24 22z" fill="#b99a55"/></svg>';
+function required(i){var box=i.closest('.field,.scl-upslot');return i.required||/\*|required/i.test(box?box.querySelector('label')?box.querySelector('label').textContent:'':'')}
+function titleOf(i,k){var box=i.closest('.field,.scl-upslot'),l=box&&box.querySelector('label');if(l){var c=l.cloneNode(true);c.querySelectorAll('em,small,span').forEach(function(e){e.remove()});var t=c.textContent.replace(/[*]/g,'').replace(/\(.*?\)/g,'').replace(/\s*[\u2014\u2013-]\s*(at least one )?(required|optional).*$/i,'').trim();if(t)return t}return INFO[k][1]}
+function enhance(i){
+ if(i.dataset.up||i.classList.contains('sr')||/audio/.test(i.accept||'')||i.closest('.sr'))return;if(!(i.name||SLOT[i.id])){i.dataset.up='skip';return}i.dataset.up='1';
+ var k=slotOf(i),inf=INFO[k]||INFO.doc,circle=(k==='photo'||k==='pphoto'),multi=i.multiple;
+ if(i.hasAttribute('capture'))i.removeAttribute('capture');
+ var card=D.createElement('div');card.className='scl-up-card';card.dataset.state='empty';card.dataset.slot=k;
+ var art=circle?'<div class="scl-up-circle">'+SIL+'<span class="scl-up-cam">📷</span></div>':'<div class="scl-up-paper"><span class="ic">'+inf[0]+'</span><u></u><u></u><u></u><div class="scan"></div></div>';
+ card.innerHTML='<div class="scl-up-art" role="button" tabindex="0" aria-label="Add '+esc(inf[1])+'"><span class="scl-up-tick">✓</span>'+art+'</div><div class="scl-up-info"><b>'+esc(titleOf(i,k))+'</b><span class="scl-up-req '+(required(i)?'':'opt')+'">'+(required(i)?'Required':'Optional')+'</span><span class="scl-up-msg">Tap to add — '+esc(inf[2])+'</span><div class="scl-up-btns"><button type="button" data-a="pick">'+(multi?'Add file':'Choose file')+'</button>'+(circle?'<button type="button" class="ghost" data-a="cam">📷 Camera</button>':'')+'<button type="button" class="ghost" data-a="clear" hidden>Remove</button></div></div><div class="scl-up-sug" hidden></div><div class="scl-up-list"></div>';
+ i.insertAdjacentElement('beforebegin',card);i.classList.add('scl-up-native');
+ var st={files:[],card:card,input:i,slot:k,circle:circle,multi:multi,max:maxOf(i)};i.__up=st;
+ function picker(cap){if(cap){var t=D.createElement('input');t.type='file';t.accept='image/*';t.setAttribute('capture','user');t.style.display='none';D.body.appendChild(t);t.onchange=function(){if(t.files[0])take(i,[t.files[0]]);t.remove()};t.click()}else i.click()}
+ card.querySelector('.scl-up-art').onclick=function(){picker(false)};card.querySelector('.scl-up-art').onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();picker(false)}};
+ card.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a;if(a==='pick')picker(false);if(a==='cam')picker(true);if(a==='clear')setFiles(i,[]);if(a==='rm')setFiles(i,st.files.filter(function(x,n){return n!==+b.dataset.n}));if(a==='mv'){move(i,+b.dataset.n,b.dataset.to)}});
+ ['dragenter','dragover'].forEach(function(ev){card.addEventListener(ev,function(e){e.preventDefault();card.classList.add('over')})});['dragleave','drop'].forEach(function(ev){card.addEventListener(ev,function(){card.classList.remove('over')})});
+ card.addEventListener('drop',function(e){e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files.length)take(i,[].slice.call(e.dataTransfer.files))});
+ i.addEventListener('change',function(e){if(i.__upBusy)return;e.stopImmediatePropagation();take(i,[].slice.call(i.files),true)},true);
+ draw(st);panelFor(i)}
+function sync(i,files){try{var dt=new DataTransfer();files.forEach(function(f){dt.items.add(f)});i.__upBusy=1;i.files=dt.files;i.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){}i.__upBusy=0}
+async function take(i,list,fromNative){var st=i.__up;if(!st||!list.length)return;
+ var ok=list.filter(function(f){return okAccept(i,f)}),bad=list.length-ok.length;
+ if(!ok.length){msg(st,'That file type isn’t accepted here. Please choose '+(st.circle?'a photo (JPG, PNG)':'a PDF or a photo')+'.',1);if(fromNative)sync(i,st.files.map(function(x){return x.file}));return}
+ if(!st.multi)ok=ok.slice(0,1);
+ st.card.dataset.busy='1';msg(st,'Checking and shrinking so it uploads fast…');
+ var out=[];for(var f of ok){if(f.size>15*1048576){msg(st,'“'+f.name+'” is too large (over 15 MB).',1);continue}try{out.push(Object.assign(await shrink(f,st.circle),{kind:classify(f.name)}))}catch(e){msg(st,'We couldn\u2019t read \u201c'+f.name+'\u201d. Please use a JPG or PNG photo (or take it with the Camera button).',1)}}
+ st.card.dataset.busy='0';
+ var all=st.multi?st.files.concat(out):out;var seen={};all=all.filter(function(x){var key=x.file.name+x.file.size;if(seen[key])return false;seen[key]=1;return true}).slice(0,st.max);
+ st.files=all;sync(i,all.map(function(x){return x.file}));draw(st)}
+function setFiles(i,arr){var st=i.__up;st.files=arr;sync(i,arr.map(function(x){return x.file}));draw(st)}
+function msg(st,t,warn){var m=st.card.querySelector('.scl-up-msg');m.textContent=t;m.style.color=warn?'#b3261e':''}
+function draw(st){var c=st.card,f=st.files,i=st.input,inf=INFO[st.slot]||INFO.doc,art=c.querySelector(st.circle?'.scl-up-circle':'.scl-up-paper');
+ c.dataset.state=f.length?'done':'empty';c.querySelector('[data-a=clear]').hidden=!f.length;c.querySelector('[data-a=pick]').textContent=f.length?(st.multi?'Add another':'Change'):(st.multi?'Add file':'Choose file');
+ art.querySelectorAll('img,.nm,.pdf').forEach(function(e){e.remove()});
+ if(f.length){var first=f[0];if(first.url)art.insertAdjacentHTML('beforeend','<img alt="Preview" src="'+first.url+'">');else art.insertAdjacentHTML('beforeend','<span class="pdf">PDF</span><span class="nm">'+esc(first.file.name)+'</span>');
+  var saved=first.before>first.after*1.15?' — shrunk from '+kb(first.before)+' to '+kb(first.after):'';
+  msg(st,st.multi?(f.length+' file'+(f.length>1?'s':'')+' ready (max '+st.max+')'):('✔ Ready · '+kb(first.after)+saved))}
+ else msg(st,'Tap to add — '+inf[2]);
+ var L=c.querySelector('.scl-up-list');L.innerHTML=st.multi?f.map(function(x,n){var k=x.kind;return'<div class="scl-up-chip">'+(x.url?'<img alt="" src="'+x.url+'">':'<div class="pp">PDF</div>')+'<span>'+esc(x.file.name)+'<br><small>'+kb(x.after)+'</small></span>'+(k?'<em>Looks like: '+esc(KINDTXT[k]||k)+'</em>':'')+'<button type="button" data-a="rm" data-n="'+n+'" aria-label="Remove">×</button></div>'}).join(''):'';
+ suggest(st);panelUpdate(st.input)}
+function suggest(st){var s=st.card.querySelector('.scl-up-sug');s.hidden=true;if(!st.files.length||st.multi)return;var x=st.files[0],k=x.kind;if(!k||CAND[k]&&CAND[k].indexOf(st.slot)>-1||(k==='cert'&&st.slot==='cv'))return;
+ var sc=scopeOf(st.input),to=(CAND[k]||[]).map(function(sl){return slots(sc).find(function(o){return o.__up.slot===sl&&!o.__up.files.length&&okAccept(o,x.file)})}).filter(Boolean)[0];
+ if(to){s.hidden=false;s.innerHTML='🔎 This looks like a <b>'+esc(KINDTXT[k])+'</b>. Move it to “'+esc(titleOf(to,to.__up.slot))+'”? <button type="button" data-a="mv" data-n="0" data-to="'+esc(to.name||to.id)+'">Yes, move it</button>'}}
+function move(i,n,toName){var st=i.__up,x=st.files[n],to=slots(scopeOf(i)).find(function(o){return(o.name||o.id)===toName});if(!to||!x)return;setFiles(i,st.files.filter(function(a,m){return m!==n}));to.__up.files=to.__up.multi?to.__up.files.concat([x]):[x];sync(to,to.__up.files.map(function(a){return a.file}));draw(to.__up)}
+function scopeOf(i){return i.closest(SCOPE)||D.body}
+function slots(sc){return[].slice.call(sc.querySelectorAll('input[type=file][data-up]')).filter(function(i){return i.__up})}
+/* ---- checklist + "add everything at once" tray ---- */
+function panelFor(i){var sc=scopeOf(i);if(sc.__upPanel||sc.id==='sclChildFile')return;if(slots(sc).length+sc.querySelectorAll('input[type=file]:not([data-up])').length<3)return;
+ var p=D.createElement('div');p.className='scl-up-panel';p.innerHTML='<h4>📎 Let’s get your documents ready</h4><p>Tap any card below — or drop everything here at once and we’ll sort it for you and shrink the photos so it goes through quickly.</p><div class="scl-up-bar"><i></i></div><label class="scl-up-tray"><span class="ic">📥</span><b>Add all my files at once</b><small>Pick several files · we recognise CVs, letters, certificates, IDs and photos</small><input type="file" multiple hidden data-up="1"></label><div class="scl-up-ask" hidden></div><div class="scl-up-rows"></div>';
+ var first=slots(sc)[0].__up.card,parent=first.closest('.scl-upsec,.scl-reg-section,.field')||first;parent.parentNode.insertBefore(p,parent);sc.__upPanel=p;
+ var tray=p.querySelector('.scl-up-tray'),inp=tray.querySelector('input');
+ ['dragenter','dragover'].forEach(function(ev){tray.addEventListener(ev,function(e){e.preventDefault();tray.classList.add('over')})});['dragleave','drop'].forEach(function(ev){tray.addEventListener(ev,function(){tray.classList.remove('over')})});
+ tray.addEventListener('drop',function(e){e.preventDefault();sortFiles(sc,[].slice.call(e.dataTransfer.files))});inp.onchange=function(){sortFiles(sc,[].slice.call(inp.files));inp.value=''};
+ p.querySelector('.scl-up-rows').addEventListener('click',function(e){var r=e.target.closest('[data-i]');if(!r)return;var s=slots(sc)[+r.dataset.i];if(s){s.__up.card.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){s.__up.card.querySelector('[data-a=pick]').click()},350)}});
+ panelUpdate(i)}
+function panelUpdate(i){var sc=scopeOf(i),p=sc.__upPanel;if(!p)return;var s=slots(sc),req=s.filter(function(o){return required(o)}),done=req.filter(function(o){return o.__up.files.length}).length;
+ p.querySelector('.scl-up-bar i').style.width=(req.length?Math.round(done/req.length*100):100)+'%';
+ p.querySelector('h4').textContent=req.length&&done===req.length?'✅ All required documents are ready':'📎 Let’s get your documents ready'+(req.length?' · '+done+' of '+req.length+' required':'');
+ p.querySelector('.scl-up-rows').innerHTML=s.map(function(o,n){var st=o.__up,ok=st.files.length;return'<button type="button" class="scl-up-row '+(ok?'ok':'')+'" data-i="'+n+'"><i class="dot">'+(ok?'✓':'')+'</i><span>'+esc(titleOf(o,st.slot))+' <small>'+(required(o)?'required':'optional')+'</small></span><small>'+(ok?st.files.length+' added':'tap to add')+'</small></button>'}).join('')}
+async function sortFiles(sc,files){var ask=sc.__upPanel.querySelector('.scl-up-ask');ask.hidden=true;ask.innerHTML='';var unknown=[];
+ for(var f of files){var k=classify(f.name),pick=null,cands=(CAND[k]||[]);
+  for(var sl of cands){pick=slots(sc).find(function(o){var u=o.__up;return u.slot===sl&&okAccept(o,f)&&(u.multi?u.files.length<u.max:!u.files.length)});if(pick)break}
+  if(pick)await take(pick,[f]);else unknown.push(f)}
+ if(unknown.length){ask.hidden=false;ask.innerHTML='<b>Where do these go?</b> We couldn’t tell from the file name.'+unknown.map(function(f,n){var opts=slots(sc).filter(function(o){var u=o.__up;return okAccept(o,f)&&(u.multi?u.files.length<u.max:true)});return'<div style="margin-top:8px"><small>'+esc(f.name)+'</small><br>'+opts.map(function(o){return'<button type="button" data-u="'+n+'" data-o="'+esc(o.name||o.id)+'">'+esc(titleOf(o,o.__up.slot))+'</button>'}).join('')+'</div>'}).join('');
+  ask.onclick=function(e){var b=e.target.closest('[data-u]');if(!b)return;var f=unknown[+b.dataset.u],o=slots(sc).find(function(x){return(x.name||x.id)===b.dataset.o});if(o){take(o,[f]);b.parentNode.remove();if(!ask.querySelector('[data-u]'))ask.hidden=true}}}}
+function scan(){D.querySelectorAll(SCOPE).forEach(function(sc){sc.querySelectorAll('input[type=file]:not([data-up])').forEach(enhance)})}
+var raf=0,mo=new MutationObserver(function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;scan()})});
+function start(){scan();mo.observe(D.body,{childList:true,subtree:true})}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start,{once:true});else start();
+window.__tpmcUploadStudio={classify:classify,slotOf:slotOf,rescan:scan};
+})();
+</script>
+
+<script id="tpmc-question-studio">
+(function(){
+'use strict';
+var E=window.tpmcQuestionEngine,D=document;
+if(!E||window.__tpmcQuestionStudio)return;window.__tpmcQuestionStudio=1;
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function mount(){
+ var old=D.getElementById('tpmcQuestionStudio');if(old)return old;
+ var w=D.createElement('div');w.id='tpmcQuestionStudio';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','TPMC Question Paper Studio');
+ w.innerHTML='<div class="tq-card"><header class="tq-head"><div><h2>📝 TPMC Question Paper Studio</h2><small>Build a draft from your teaching notes — works offline</small></div><button type="button" class="tq-close" aria-label="Close">✕</button></header><div class="tq-body"><div class="tq-inputs"><div class="tq-row"><div><label for="tqSubject">Subject</label><input id="tqSubject" placeholder="e.g. Basic Science"></div><div><label for="tqClass">Class</label><input id="tqClass" placeholder="e.g. JSS 2"></div></div><div><label for="tqTopics">Topic(s), separated by commas</label><input id="tqTopics" placeholder="e.g. Energy, Forms of energy"></div><div><label for="tqNotes">Teaching notes / lesson content</label><textarea id="tqNotes" placeholder="Paste or type the lesson notes here. The question builder uses only the content you provide."></textarea><p class="tq-muted">For better questions, provide clear facts, definitions and examples. Review every generated question before setting an examination.</p></div><div class="tq-actions"><button type="button" class="tq-primary" id="tqGenerate">Generate 20 objectives + theory</button><button type="button" class="tq-soft" id="tqAssignment">Create assignment</button><button type="button" class="tq-soft" id="tqLesson">Draft lesson note</button></div></div><div id="tqResult" class="tq-output" aria-live="polite"><h3>Your draft will appear here</h3><p class="tq-muted">This tool creates a starting draft from the notes you supply. It does not publish tests or save them to the school database.</p></div><div class="tq-actions"><button type="button" class="tq-primary" id="tqPrint" disabled>🖨️ Print draft</button><button type="button" class="tq-soft" id="tqClose2">Close</button></div></div></div>';
+ D.body.appendChild(w);
+ function close(){w.classList.remove('open');D.body.classList.remove('tpmc-print-question')}
+ w.querySelector('.tq-close').onclick=close;w.querySelector('#tqClose2').onclick=close;
+ w.addEventListener('click',function(e){if(e.target===w)close()});
+ w.querySelector('#tqGenerate').onclick=function(){run('exam')};
+ w.querySelector('#tqAssignment').onclick=function(){run('assignment')};
+ w.querySelector('#tqLesson').onclick=function(){run('lesson')};
+ w.querySelector('#tqPrint').onclick=function(){D.body.classList.add('tpmc-print-question');window.print();setTimeout(function(){D.body.classList.remove('tpmc-print-question')},500)};
+ function run(kind){
+  var notes=w.querySelector('#tqNotes').value.trim(),topics=w.querySelector('#tqTopics').value.split(',').map(function(x){return x.trim()}).filter(Boolean),subject=w.querySelector('#tqSubject').value.trim()||'Subject',cls=w.querySelector('#tqClass').value.trim()||'Class';
+  var out=w.querySelector('#tqResult'),btn=w.querySelector('#tqPrint');
+  if(notes.length<80){out.innerHTML='<h3>More lesson content needed</h3><p>Please provide at least a short paragraph of notes so the generated questions are grounded in the material.</p>';btn.disabled=true;return}
+  var result;
+  try{result=kind==='exam'?E.exam(notes,topics,Date.now()):kind==='assignment'?E.assignment(notes,topics,Date.now()):E.lesson(notes,topics,{subject:subject,cls:cls},Date.now())}
+  catch(err){out.textContent='Could not generate the draft: '+(err.message||err);btn.disabled=true;return}
+  if(result&&result.shortage!=null){out.innerHTML='<h3>Not enough question material yet</h3><p>'+esc(result.shortage&&result.message||'Add more clear facts and definitions to the notes, then try again.')+'</p>';btn.disabled=true;return}
+  var title=kind==='exam'?'Examination Draft':kind==='assignment'?'Assignment Draft':'Lesson Note Draft',s='<h3>'+title+' — '+esc(subject)+' · '+esc(cls)+'</h3><p><b>Topics:</b> '+esc((result.topics||topics).join(', ')||'As supplied')+'</p>';
+  if(kind==='lesson'){s+='<pre style="white-space:pre-wrap;font:inherit">'+esc(result)+'</pre>'}
+  else if(kind==='assignment'){s+='<h4>Objective questions</h4>';(result.objectives||[]).forEach(function(q,i){s+='<div class="tq-q"><b>'+ (i+1)+'. '+esc(q.q)+'</b><ol type="A">'+(q.options||[]).map(function(o){return'<li>'+esc(o)+'</li>'}).join('')+'</ol><small><b>Answer:</b> '+esc(q.answerText||'')+'</small></div>'});s+='<h4>Short-answer questions</h4><ol>'+(result.shortQs||[]).map(function(q){return'<li>'+esc(q)+'</li>'}).join('')+'</ol>'}
+  else{s+='<h4>Section A — Objective questions</h4>';(result.objectives||[]).forEach(function(q,i){s+='<div class="tq-q"><b>'+ (i+1)+'. '+esc(q.q)+'</b><ol type="A">'+(q.options||[]).map(function(o){return'<li>'+esc(o)+'</li>'}).join('')+'</ol></div>'});s+='<h4>Section B — Theory</h4><ol>'+(result.theory||[]).map(function(q){return'<li>'+esc(q.q||q.text||q)+'</li>'}).join('')+'</ol><h4>Teacher answer key</h4><ol>'+(result.objectives||[]).map(function(q){return'<li>'+esc(q.answerText||'')+'</li>'}).join('')+'</ol>'}
+  out.innerHTML=s;btn.disabled=false;
+ }
+ return w;
+}
+window.openTPMCQuestionStudio=function(){var w=mount();w.classList.add('open');};
+})();
+</script>
+
 </body>
 </html>
